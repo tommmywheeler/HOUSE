@@ -1,0 +1,65 @@
+import pickle,numpy as np,json,sys,gzip,base64,ctypes
+from PIL import Image
+from scipy.ndimage import binary_dilation,distance_transform_edt
+pre=sys.argv[1] if len(sys.argv)>1 else ''
+D=pickle.load(open(pre+'baked.pkl','rb'));S=D['S'];MAT=D['mat'];RNG=6.;RC=pickle.load(open('race.pkl','rb'));MAT={**RC['mat'],**MAT};D['geo']['TR']=RC['tr']
+def den(a):
+    a=np.ascontiguousarray(a.astype('f'));o=np.zeros_like(a);d=oidn.NewDevice();oidn.CommitDevice(d);f=oidn.NewFilter(d,'RTLightmap');
+    oidn.SetSharedFilterImage(f,'color',a,oidn.FORMAT_FLOAT3,a.shape[1],a.shape[0]);oidn.SetSharedFilterImage(f,'output',o,oidn.FORMAT_FLOAT3,a.shape[1],a.shape[0]);oidn.CommitFilter(f);oidn.ExecuteFilter(f);print('oidn',oidn.GetDeviceError(d));return o
+for k in ('envk','envl'):
+    e=np.roll(np.load(k+'.npy'),-256,1);Image.fromarray((np.sqrt(np.clip(e,0,16)/16)*255+.5).astype('uint8')).save(f'site/{k}.jpg',quality=92,subsampling=0)
+blob=[];off=0;prims=[]
+def put(a):
+    global off
+    b=a.tobytes();b+=b'\0'*(-len(b)%4);blob.append(b);o=off;off+=len(b);return o
+allV=np.vstack([D['geo'][k][0] for k in D['geo']]);lo=allV.min(0);hi=allV.max(0);sc=(hi-lo)
+for g,(V,N,U,F,MI,slots) in D['geo'].items():
+    for i,m in enumerate(slots):
+        f=F[MI==i]
+        if not len(f): continue
+        if g=='LM':
+            c=np.repeat(np.where(MI==i)[0],3)*3+np.tile([0,1,2],len(f));lu=np.round(np.clip(D['u'][c],0,1)*65535).astype('u2');key=np.c_[f.ravel(),lu.astype(int)];un,inv=np.unique(key,axis=0,return_inverse=True);vi=un[:,0];ind=inv.ravel()
+        else: vi,ind=np.unique(f.ravel(),return_inverse=True);ind=ind.ravel()
+        uv=U[vi];uv=uv-np.floor(uv.min(0)) if MAT[m]['tex'] not in ('art','map') else uv;us=float(np.abs(uv).max()) or 1.
+        p=dict(m=m,g=g,n=len(vi),i=len(ind),us=us,p=put(np.c_[np.round((V[vi]-lo)/sc*65535),np.zeros(len(vi))].astype('u2')),nr=put(np.c_[np.round(N[vi]*127),np.zeros(len(vi))].astype('i1')),uv=put(np.round(uv/us*32767).astype('i2')))
+        if g=='LM':p['l']=put(un[:,1:].astype('u2'))
+        if g=='VC':p['c']=put(np.c_[np.round(np.sqrt(np.clip(D['vc'][vi],0,RNG)/RNG)*255),np.full(len(vi),255)].astype('u1'))
+        if g=='TR':p['g']='VC';p['c']=put(np.c_[np.round(np.sqrt(np.clip(RC['tl'][vi],0,RNG)/RNG)*255),np.full(len(vi),255)].astype('u1'))
+        p['w']=len(vi)>65535;p['ix']=put(ind.astype('u4' if p['w'] else 'u2'));prims.append(p)
+for ci,(cn_,d) in enumerate(RC['cars'].items()):
+    lc,sz=np.array([-.12,-.01,-.06]),np.array([.24,.08,.12])
+    for m,l in d.items():
+        k0=0;V=[];N=[];F=[]
+        for v,n,u,f in l: V.append(v);N.append(n);F.append(f+k0);k0+=len(v)
+        V,N,F=map(np.vstack,(V,N,F));vi,ind=np.unique(F.ravel(),return_inverse=True);ind=ind.ravel()
+        prims.append(dict(m=m,g='CAR',car=ci,n=len(vi),i=len(ind),us=1.,p=put(np.c_[np.round((V[vi]-lc)/sz*65535),np.zeros(len(vi))].astype('u2')),nr=put(np.c_[np.round(N[vi]*127),np.zeros(len(vi))].astype('i1')),w=len(vi)>65535,ix=put(ind.astype('u4' if len(vi)>65535 else 'u2'))))
+Image.fromarray(np.round(np.sqrt(np.clip(RC['pl'],0,RNG)/RNG)*255).astype('uint8')).save('site/probe.png')
+# occupancy grids: what blocks a walking person, and a toy car
+C=.02;x0,z0=lo[0]-.2,lo[2]-.2;W,Hh=int((sc[0]+.4)/C),int((sc[2]+.4)/C);from matplotlib.path import Path
+exec(open('scene.py').read().split('CE=lambda')[0].split('# ---------- shell ----------')[1].split("poly(LR")[0])
+K=1.04;gx,gy=np.meshgrid(x0+(np.arange(W)+.5)*C,z0+(np.arange(Hh)+.5)*C);pp=np.c_[gx.ravel(),gy.ravel()];ins=np.zeros(W*Hh,bool)
+for q in (LR,HL,KD,CO,[(-.02,-1.02),(.15,-1.02),(.15,.57),(-.02,.57)],[(.9,-1.07),(1.15,-1.07),(1.15,.57),(.9,.57)]): ins|=Path(np.array(q)*K).contains_points(pp)
+ins=ins.reshape(Hh,W)
+r=np.random.default_rng(1);occ={}
+for nm,a,b,rad in (('walk',.2,1.5,.17),('car',.022,.085,.045)):
+    g_=~ins
+    for k in ('LM','VC'):
+        V,N,U,F,MI,sl=D['geo'][k];tri=V[F];ok=(tri[...,1].max(1)>a)&(tri[...,1].min(1)<b)&(np.array([s!='needle' for s in sl])[MI]);tri=tri[ok]
+        L=np.max([np.linalg.norm(tri[:,i]-tri[:,(i+1)%3],axis=1) for i in range(3)],0);n=np.clip((L/.012).astype(int)+1,1,700)
+        for n_ in np.unique(n):
+            t=tri[n==n_];i,j=np.meshgrid(np.arange(n_+1),np.arange(n_+1));s=i+j<=n_;w1,w2=i[s]/n_,j[s]/n_
+            for c in range(0,len(t),max(1,2000000//len(w1))):
+                q=t[c:c+max(1,2000000//len(w1))];P=q[:,None,0]*(1-w1-w2)[None,:,None]+q[:,None,1]*w1[None,:,None]+q[:,None,2]*w2[None,:,None];P=P.reshape(-1,3);P=P[(P[:,1]>a)&(P[:,1]<b)];X=((P[:,0]-x0)/C).astype(int);Z=((P[:,2]-z0)/C).astype(int);o=(X>=0)&(X<W)&(Z>=0)&(Z<Hh);g_[Z[o],X[o]]=True
+    d=distance_transform_edt(~g_)*C<rad;occ[nm]=base64.b64encode(np.packbits(d).tobytes()).decode();print(nm,'free m2',(~d).sum()*C*C);Image.fromarray((~d*255).astype('uint8')).save(f'occ_{nm}.png')
+# glow points: centre of every small light
+gl=[]
+V,N,U,F,MI,sl=D['geo']['EM']
+from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+E=np.vstack([F[:,:2],F[:,1:]]);_,lab=connected_components(coo_matrix((np.ones(len(E)),(E[:,0],E[:,1])),shape=(len(V),)*2),False)
+mv=np.zeros(len(V),int);mv[F.ravel()]=np.repeat(MI,3);cn=np.bincount(lab);ce=np.stack([np.bincount(lab,V[:,i]) for i in range(3)],1)/cn[:,None];fm=np.zeros(len(cn),int);fm[lab]=mv
+for c,m in zip(ce,fm):
+    if sl[m] in ('bulb','fairy','fairyr'): gl.append([*[round(float(v),3) for v in c],['bulb','fairy','fairyr'].index(sl[m])])
+used={p['m'] for p in prims};MAT={k:v for k,v in MAT.items() if k in used}
+ph,pw=RC['pl'].shape[:2]
+hd=dict(race=dict(pose=[[float(x) for x in q] for q in RC['pose']],names=list(RC['cars']),track=np.round(RC['track'],4).tolist(),length=RC['L'],car=dict(lo=[-.12,-.01,-.06],sc=[.24,.08,.12]),probe=[float(RC['pg'][0])-.025,float(RC['pg'][1])-.025,pw*.05,ph*.05]),lo=lo.tolist(),sc=sc.tolist(),prims=prims,mat=MAT,rng=RNG,occ=dict(x0=float(x0),z0=float(z0),c=C,w=W,h=Hh,**occ),glow=gl)
+h=json.dumps(hd,default=float).encode();h+=b' '*(-len(h)%4);raw=np.array([len(h)],'u4').tobytes()+h+b''.join(blob);z=gzip.compress(raw,9);open('site/house.bin','wb').write(z);print('raw',len(raw)/1e6,'gz',len(z)/1e6,'prims',len(prims),'glow',len(gl))
