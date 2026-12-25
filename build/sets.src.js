@@ -116,3 +116,4 @@ const power=dt=>{const s=me.idx*DS,on=mode=='race'&&clock>0&&s>ZONE[0]&&s<ZONE[1
 
 moveOb(0,1);
 window.propTri=()=>{let a=0;for(const B of Object.values(KB))a+=B.p.length/9;return[a,KN.length,FANS.length,DOLL.map(m=>m.geometry.attributes.position.count/3)]};
+window.SDx=(x,z)=>SD(x,z);window.ang_=a=>Math.atan2(Math.sin(a),Math.cos(a));
