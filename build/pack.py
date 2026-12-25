@@ -27,12 +27,15 @@ for g,(V,N,U,F,MI,slots) in D['geo'].items():
         if g=='TR':p['g']='VC';p['c']=put(np.c_[np.round(np.sqrt(np.clip(RC['tl'][vi],0,RNG)/RNG)*255),np.full(len(vi),255)].astype('u1'))
         p['w']=len(vi)>65535;p['ix']=put(ind.astype('u4' if p['w'] else 'u2'));prims.append(p)
 for ci,(cn_,d) in enumerate(RC['cars'].items()):
-    lc,sz=np.array([-.12,-.01,-.06]),np.array([.24,.08,.12])
-    for m,l in d.items():
+    lc,sz=np.array([-.12,-.02,-.06]),np.array([.24,.10,.12])
+    parts=[(m,l,None) for m,l in d.items()]+[(m,l,(x,s,r)) for x,s,r,w in RC['wh'][cn_] for m,l in w.items()]
+    for m,l,wh in parts:
         k0=0;V=[];N=[];F=[]
         for v,n,u,f in l: V.append(v);N.append(n);F.append(f+k0);k0+=len(v)
-        V,N,F=map(np.vstack,(V,N,F));vi,ind=np.unique(F.ravel(),return_inverse=True);ind=ind.ravel()
-        prims.append(dict(m=m,g='CAR',car=ci,n=len(vi),i=len(ind),us=1.,p=put(np.c_[np.round((V[vi]-lc)/sz*65535),np.zeros(len(vi))].astype('u2')),nr=put(np.c_[np.round(N[vi]*127),np.zeros(len(vi))].astype('i1')),w=len(vi)>65535,ix=put(ind.astype('u4' if len(vi)>65535 else 'u2'))))
+        V,N,F=map(np.vstack,(V,N,F));V=V-np.array([wh[0],wh[2],wh[1]]) if wh else V;vi,ind=np.unique(F.ravel(),return_inverse=True);ind=ind.ravel()
+        prims.append(dict(m=m,g='CAR',car=ci,**({'wh':[float(q) for q in wh]} if wh else {}),n=len(vi),i=len(ind),us=1.,p=put(np.c_[np.round((V[vi]-lc)/sz*65535),np.zeros(len(vi))].astype('u2')),nr=put(np.c_[np.round(N[vi]*127),np.zeros(len(vi))].astype('i1')),w=len(vi)>65535,ix=put(ind.astype('u4' if len(vi)>65535 else 'u2'))))
+from scipy.ndimage import gaussian_filter
+dd=np.load('dist.npy');sx0,sz0,sC=pickle.load(open('grid.pkl','rb'));Image.fromarray(np.round(np.clip(gaussian_filter(dd,.6),0,.5)*510).astype('uint8')).save('site/sdf.png')
 Image.fromarray(np.round(np.sqrt(np.clip(RC['pl'],0,RNG)/RNG)*255).astype('uint8')).save('site/probe.png')
 # occupancy grids: what blocks a walking person, and a toy car
 C=.02;x0,z0=lo[0]-.2,lo[2]-.2;W,Hh=int((sc[0]+.4)/C),int((sc[2]+.4)/C);from matplotlib.path import Path
@@ -41,7 +44,7 @@ K=1.04;gx,gy=np.meshgrid(x0+(np.arange(W)+.5)*C,z0+(np.arange(Hh)+.5)*C);pp=np.c
 for q in (LR,HL,KD,CO,[(-.02,-1.02),(.15,-1.02),(.15,.57),(-.02,.57)],[(.9,-1.07),(1.15,-1.07),(1.15,.57),(.9,.57)]): ins|=Path(np.array(q)*K).contains_points(pp)
 ins=ins.reshape(Hh,W)
 r=np.random.default_rng(1);occ={}
-for nm,a,b,rad in (('walk',.2,1.5,.17),('car',.022,.085,.045)):
+for nm,a,b,rad in (('walk',.2,1.5,.17),):
     g_=~ins
     for k in ('LM','VC'):
         V,N,U,F,MI,sl=D['geo'][k];tri=V[F];ok=(tri[...,1].max(1)>a)&(tri[...,1].min(1)<b)&(np.array([s!='needle' for s in sl])[MI]);tri=tri[ok]
@@ -61,5 +64,5 @@ for c,m in zip(ce,fm):
     if sl[m] in ('bulb','fairy','fairyr'): gl.append([*[round(float(v),3) for v in c],['bulb','fairy','fairyr'].index(sl[m])])
 used={p['m'] for p in prims};MAT={k:v for k,v in MAT.items() if k in used}
 ph,pw=RC['pl'].shape[:2]
-hd=dict(race=dict(pose=[[float(x) for x in q] for q in RC['pose']],names=list(RC['cars']),track=np.round(RC['track'],4).tolist(),length=RC['L'],car=dict(lo=[-.12,-.01,-.06],sc=[.24,.08,.12]),probe=[float(RC['pg'][0])-.025,float(RC['pg'][1])-.025,pw*.05,ph*.05]),lo=lo.tolist(),sc=sc.tolist(),prims=prims,mat=MAT,rng=RNG,occ=dict(x0=float(x0),z0=float(z0),c=C,w=W,h=Hh,**occ),glow=gl)
+hd=dict(race=dict(pose=[[float(x) for x in q] for q in RC['pose']],names=list(RC['cars']),track=np.round(RC['track'],4).tolist(),length=RC['L'],sdf=[float(sx0),float(sz0),sC,dd.shape[1],dd.shape[0]],car=dict(lo=[-.12,-.02,-.06],sc=[.24,.10,.12]),probe=[float(RC['pg'][0])-.025,float(RC['pg'][1])-.025,pw*.05,ph*.05]),lo=lo.tolist(),sc=sc.tolist(),prims=prims,mat=MAT,rng=RNG,occ=dict(x0=float(x0),z0=float(z0),c=C,w=W,h=Hh,**occ),glow=gl)
 h=json.dumps(hd,default=float).encode();h+=b' '*(-len(h)%4);raw=np.array([len(h)],'u4').tobytes()+h+b''.join(blob);z=gzip.compress(raw,9);open('site/house.bin','wb').write(z);print('raw',len(raw)/1e6,'gz',len(z)/1e6,'prims',len(prims),'glow',len(gl))

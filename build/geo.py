@@ -56,8 +56,10 @@ def lathe(x,s,prof,m,n=16,lm=False):
     add(m,P.reshape(-1,3),N,np.vstack([q[:,:3],q[:,[0,2,3]]]),None,lm)
 def cyl(a,b,r0,m,r1=None,n=10,lm=False,cap=True):
     a,b=np.array(a,float),np.array(b,float);r1=r0 if r1 is None else r1;d=b-a;L=np.linalg.norm(d);d/=L;u=np.cross(d,[0,0,1] if abs(d[2])<.9 else [1,0,0]);u/=np.linalg.norm(u);v=np.cross(d,u);t=np.linspace(0,2*np.pi,n,endpoint=False);ring=np.cos(t)[:,None]*u+np.sin(t)[:,None]*v
-    V=np.vstack([a+ring*r0,b+ring*r1]);N=np.vstack([ring,ring]);F=[]
-    for i in range(n): j=(i+1)%n;F+=[(i,j,n+j),(i,n+j,n+i)]
+    ts=[0,.05,.2,.4,.6,.8,.95,1] if (not lm and L>.12) else [0,1]
+    V=np.vstack([a+(b-a)*q+ring*(r0+(r1-r0)*q) for q in ts]);N=np.vstack([ring]*len(ts));F=[]
+    for q in range(len(ts)-1):
+        for i in range(n): j=(i+1)%n;o=q*n;F+=[(o+i,o+j,o+n+j),(o+i,o+n+j,o+n+i)]
     add(m,V,N,F,None,lm)
     if cap: add(m,np.vstack([b+ring*r1,[b]]),np.repeat(d[None],n+1,0),[(i,(i+1)%n,n) for i in range(n)],None,lm);add(m,np.vstack([a+ring*r0,[a]]),np.repeat(-d[None],n+1,0),[(i,(i+1)%n,n) for i in range(n)],None,lm)
 def ball(c,r,m,n=10,lm=False,sc=(1,1,1)):

@@ -23,7 +23,10 @@ def ring(x,s0,s1,z,r0,r1,m,a0=0,a1=2*np.pi,n=28):
         V=np.vstack([A,B]);N=np.vstack([NA,NA]);F=[f for i in range(n-1) for f in ((i,i+1,n+i+1),(i,n+i+1,n+i))];add(m,V,N,F,None,False)
     st(g(r1,s0),g(r1,s1),rad);sg=np.sign(s1-s0);st(g(r0,s1),g(r1,s1),np.tile([0,sg,0],(n,1)));st(g(r0,s0),g(r1,s0),np.tile([0,-sg,0],(n,1)))
     if r0>0: st(g(r0,s0),g(r0,s1),-rad)
+WH={};CUR=[None]
 def wheel(x,s,r,w,rim='p_rim',sp=8):
+    old=geo.OUT;geo.OUT={};wheel_(x,s,r,w,rim,sp);WH[CUR[0]].append((x,s,r,{k[0]:v for k,v in geo.OUT.items()}));geo.OUT=old
+def wheel_(x,s,r,w,rim,sp):
     sg=np.sign(s);a,b=s-sg*w/2,s+sg*w/2
     ring(x,a,b,r,r*.70,r,'p_tyre');ring(x,b,b+sg*.0004,r,r*.72,r*.93,'p_tyre');ring(x,b-sg*.004,b-sg*.0036,r,0,r*.72,'p_black');ring(x,b-sg*.004,b-sg*.0004,r,r*.64,r*.73,rim)
     for i in range(sp):
@@ -101,7 +104,6 @@ def yellow():
     for s in (-1,1):
         wheel(f,s*.0275,R1,.0110,'p_dgrey',6);wheel(-r,s*.0265,R2,.0140,'p_dgrey',6)
         for z in (.0090,.0155): cyl((f+.006,s*.0070,z+.002),(f,s*.0220,z),.0009,'p_black',n=6);cyl((f-.010,s*.0085,z+.002),(f,s*.0220,z),.0009,'p_black',n=6);cyl((-r+.012,s*.0100,z+.003),(-r,s*.0195,z+.001),.0010,'p_black',n=6)
-        ring(f,s*.0333,s*.0337,R1,R1*.76,R1*.86,'p_yellow');ring(-r,s*.0343,s*.0347,R2,R2*.76,R2*.86,'p_yellow')
         hexa([(.0180,s*.0100,.006),(.0180,s*.0290,.006),(-.0300,s*.0230,.006),(-.0300,s*.0080,.006)],[(.0150,s*.0100,.0200),(.0150,s*.0280,.0190),(-.0320,s*.0150,.0150),(-.0320,s*.0080,.0180)],'p_yellow');bx(.0168,s*.0130,.0085,.0188,s*.0265,.0170,'p_black')
         bx(-.0180,s*.0215,.0100,.0080,s*.0282,.0120,'p_green',.0003)
     bx(-.0600,-.0200,.0045,.0400,.0200,.0065,'p_black')
@@ -134,5 +136,5 @@ def white():
 CARS=[('grey',grey),('blue',blue),('orange',orange),('yellow',yellow),('pink',pink),('white',white)]
 def all_cars():
     out={}
-    for n,f in CARS: geo.OUT.clear();f();out[n]={k[0]:v for k,v in geo.OUT.items()}
+    for n,f in CARS: geo.OUT.clear();CUR[0]=n;WH[n]=[];f();out[n]={k[0]:v for k,v in geo.OUT.items()}
     geo.OUT.clear();return out

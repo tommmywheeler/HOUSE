@@ -1,25 +1,16 @@
 exec(open('build.py').read())
 import pickle;from scipy.ndimage import map_coordinates,gaussian_filter1d
 from PIL import Image,ImageDraw
-# road texture: 0.32 m long (u along), 0.26 m wide (v across): smooth dark plates, dashes, plate seams
-r_=np.random.default_rng(3);im=Image.new('RGB',(1024,832),(52,54,60));d=ImageDraw.Draw(im)
-for i in range(2):
-    for j in range(4): c=int(r_.normal(0,2.2));d.rectangle((i*512,j*208,i*512+511,j*208+207),fill=(52+c,54+c,60+c))
-for x in (0,512): d.line((x+1,0,x+1,832),fill=(24,25,28),width=5)
-for y in (208,416,624): d.line((0,y,1024,y),fill=(33,34,38),width=3)
-d.rounded_rectangle((180,402,844,430),8,fill=(232,230,222))
-for y in (22,810): d.line((0,y,1024,y),fill=(224,222,214),width=9)
-im.save('site/road.jpg',quality=90)
 p=np.load('track.npy');dist=np.load('dist.npy');gx0,gz0,C=pickle.load(open('grid.pkl','rb'))
 def closed(a,s): return gaussian_filter1d(a,s,axis=0,mode='wrap')
-p=closed(p,1.2);q=np.vstack([p,p[:1]]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];Ltot=l[-1];n=int(Ltot/.016);t=np.linspace(0,Ltot,n,endpoint=False);p=np.stack([np.interp(t,l,q[:,i]) for i in (0,1)],1)
+p=closed(p,1.2);q=np.vstack([p,p[:1]]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];Ltot=l[-1];n=int(Ltot/.016)//5*5;t=np.linspace(0,Ltot,n,endpoint=False);p=np.stack([np.interp(t,l,q[:,i]) for i in (0,1)],1)
 # start line on the long run past the fridge
 i0=np.hypot(p[:,0]-1.35*K,p[:,1]+.72*K).argmin();p=np.roll(p,-i0,0);ds=Ltot/n
 T=closed(np.roll(p,-1,0)-np.roll(p,1,0),3);T/=np.hypot(*T.T)[:,None];Nn=np.stack([-T[:,1],T[:,0]],1) # to the right of travel in x,s
 cl=map_coordinates(dist,[(p[:,1]-gz0)/C-.5,(p[:,0]-gx0)/C-.5],order=1);hw=np.minimum(.148,cl-.03);hw=np.minimum(hw,np.minimum.reduce([np.roll(hw,k) for k in range(-12,13)]));hw=closed(hw,10)
 rug=np.zeros(n)
 for e0,s0,e1,s1 in ((-2.6,.75,-1.2,2.1),(-1.5,-1.0,-.92,.95)): rug=np.maximum(rug,((p[:,0]>e0*K-.16)&(p[:,0]<e1*K+.16)&(p[:,1]>s0*K-.16)&(p[:,1]<s1*K+.16))*.0145)
-z=closed(rug,9)+.0035;z=np.maximum(z,rug+.002);z=closed(z,2)
+z=rug+.0009
 print('len',Ltot,'dir',T[0],'width',hw.min()*2,hw.max()*2)
 s_=np.arange(n+1)*ds
 def strip(off,h,m,uv=None,sel=None,nrmup=True,flip=1):
@@ -33,14 +24,11 @@ def strip(off,h,m,uv=None,sel=None,nrmup=True,flip=1):
     if uv is not None: U=np.stack([np.repeat(s_[:,None]/.32*round(Ltot/.32)*.32/Ltot,k,1),np.repeat((np.arange(k)/(k-1))[None],n+1,0)],-1).reshape(-1,2)
     add(m,P.reshape(-1,3),N.reshape(-1,3),np.vstack([qd[:,:3],qd[:,[0,2,3]]]),U,False)
 OUT.clear()
-mat('road','#ffffff',.38,tex='road');mat('kred','#c4161c',.28);mat('kwht','#efece4',.28);mat('tblk','#17181b',.3);mat('paint','#f3f0e6',.4)
-for m in ('road','kred','kwht','tblk','paint'): BM[m]=bmat(m,MAT[m])
+mat('kred','#c4161c',.28);mat('kwht','#efece4',.28);mat('tblk','#17181b',.3);mat('paint','#f3f0e6',.4)
+for m in ('kred','kwht','tblk','paint'): BM[m]=bmat(m,MAT[m])
 kw=.017;inn=[hw-kw]
-strip([-(hw-kw)+(hw-kw)*2*j/8 for j in range(9)],[0]*9,'road',True)
-blk=(np.floor(s_[:-1]/(Ltot/ (2*round(Ltot/.11)) )).astype(int)%2)==0
-for sg in (-1,1):
-    o=[sg*(hw-kw),sg*(hw-kw),sg*(hw-kw*.5),sg*(hw-.002),sg*hw,sg*(hw+.002)];h=[-.001,.0045,.0062,.0045,.002,-.006]
-    for m,s in (('kred',blk),('kwht',~blk)): strip(o,h,m,sel=s)
+k5=np.arange(n)%5<3
+for sg in (-1,1): strip([sg*(hw-.0065),sg*hw,sg*(hw+.0065)],[0,0,0],'paint',sel=k5)
 def at(s,off): # s metres along from the line
     i=int(round(s/ds))%n;return p[i]+Nn[i]*off,T[i],z[i]
 def fr(s,off): c,t_,zz=at(s,off);return c,np.arctan2(t_[1],t_[0]),zz
@@ -74,6 +62,6 @@ def vb(o,spp):
     m=o.data;ca=m.color_attributes.new(name='L',type='FLOAT_COLOR',domain='POINT');m.color_attributes.active_color=ca;bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.context.view_layer.objects.active=o;bk=sc.render.bake;bk.use_pass_color=False;bk.target='VERTEX_COLORS';sc.cycles.samples=spp;t=time.time();bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'});q=np.zeros(len(m.vertices)*4,'f');ca.data.foreach_get('color',q);print('vb',time.time()-t,flush=True);return q.reshape(-1,4)[:,:3]
 tr[0].hide_render=False;pr.hide_render=True;tl=vb(tr[0],96)
 pr.hide_render=False;tr[0].hide_render=True;pl=vb(pr,64)
-import cars;cars.carmats();CC=cars.all_cars()
+import cars;cars.carmats();CC=cars.all_cars();WH=cars.WH
 pose=[(*fr(s,o)[0],fr(s,o)[1],fr(s,o)[2]) for s,o in GR]
-pickle.dump(dict(tr=tr[1:],tl=tl,pl=pl.reshape(*X.shape,3),pg=(gx0,gz0,.05),mat=MAT,cars=CC,pose=pose,track=np.c_[p,hw,z][::3],L=Ltot),open('race.pkl','wb'));print('DONE',[len(x) for x in OUT.values()][:3])
+pickle.dump(dict(tr=tr[1:],tl=tl,pl=pl.reshape(*X.shape,3),pg=(gx0,gz0,.05),mat=MAT,cars=CC,wh=WH,pose=pose,track=np.c_[p,hw,z][::3],L=Ltot),open('race.pkl','wb'));print('DONE',[len(x) for x in OUT.values()][:3])
