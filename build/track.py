@@ -18,7 +18,7 @@ dist=distance_transform_edt(~ob)*C;gyD,gxD=np.gradient(dist,C)
 at=lambda A,p:map_coordinates(A,[(p[:,1]-z0)/C-.5,(p[:,0]-x0)/C-.5],order=1,mode='nearest')
 cell=lambda p:(int((p[1]*K-z0)/C),int((p[0]*K-x0)/C))
 def astar(s,g,blk):
-    cl=np.minimum(dist,blk);ok=cl>.11;cost=1+6*np.clip((.24-cl)/.12,0,1)**2
+    cl=np.minimum(dist,blk);ok=cl>.11;cost=1+7*np.clip((.30-cl)/.18,0,1)**2
     def near(c):
         if ok[c]: return c
         Y,X=np.where(ok);i=((Y-c[0])**2+(X-c[1])**2).argmin();return (Y[i],X[i])
@@ -39,7 +39,7 @@ def resample(p,ds):
     q=np.vstack([p,p[:1]]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];n=int(l[-1]/ds);t=np.linspace(0,l[-1],n,endpoint=False);return np.stack([np.interp(t,l,q[:,i]) for i in (0,1)],1),l[-1]
 def gen(seed):
     r=np.random.default_rng(seed);j=lambda e,s,d=.12:(e+r.uniform(-d,d),s+r.uniform(-d,d));ch=lambda *o:o[r.integers(len(o))]
-    w=[j(.45,-.72,.05),j(-1.0,-1.2,.08),j(-1.9,-1.42,.04),j(-2.75,-1.42,.04),j(-3.0,-.8,.03),j(-3.0,.3,.03),j(-2.95,1.07,.02),j(-2.98,1.8,.03),j(-3.0,2.8,.04),j(-2.98,3.55,.04),*ch([j(-2.3,3.75,.04)],[j(-2.35,3.9,.03)]),j(-1.76,4.1,.05),j(-1.76,4.62,.04),j(-.98,4.78,.04),j(-.68,4.2,.05),j(-.72,3.1,.08),j(-.95,2.3,.08),j(-1.58,1.62,.02),j(-1.85,.95,.04),j(-1.93,.1,.05),j(-1.25,-.38,.06),j(-.6,.1,.05),j(-.05,.30,.03),
+    w=[j(.45,-.72,.05),j(-1.0,-1.2,.08),j(-1.9,-1.42,.04),j(-2.75,-1.42,.04),j(-3.0,-.8,.03),j(-3.0,.3,.03),j(-2.95,1.07,.02),j(-2.98,1.8,.03),j(-3.0,2.8,.04),j(-2.98,3.55,.04),*ch([j(-2.3,3.75,.04)],[j(-2.35,3.9,.03)]),j(-1.76,4.1,.05),j(-1.76,4.62,.04),j(-.98,4.78,.04),j(-.68,4.2,.05),j(-.72,3.1,.08),j(-.80,2.3,.04),j(-.72,1.5,.04),j(-.70,.75,.04),j(-.45,.22,.04),j(-.05,.20,.03),
        j(.36,.9,.0),j(.36,2.8,.0),j(.42,4.35,.03),j(.95,4.5,.06),j(.72,3.9,.02),j(.70,2.8,.0),j(.70,1.2,.0),j(.85,.28,.03),
        j(1.70,.75,.03),(1.83,1.45),(1.835,2.3),(1.835,3.3),(1.84,3.95),j(2.38,4.3,.03),j(2.78,4.72,.03),j(3.02,5.2,.02),(3.45,5.36),j(3.93,5.18,.02),j(4.15,4.5,.03),j(4.35,3.9,.03),(4.72,3.4),(4.72,2.6),j(4.3,2.25,.03),j(3.55,2.42,.06),(2.98,2.27),(2.62,2.24),j(2.33,1.75,.03),j(2.72,1.05,.05),
        j(3.1,.3,.08),j(4.15,.2,.1),j(4.2,-1.0,.08),j(4.15,-2.6,.08),j(3.6,-2.65,.05),j(3.55,-1.5,.06),j(2.9,-.75,.08),j(1.7,-.7,.08)]
@@ -55,26 +55,26 @@ def gen(seed):
             st=np.array(full[:30]);
             if b_ is w[-1]: blk=np.full((H,W),9.);o=np.array(full[60:-28]);m=np.ones((H,W),bool);m[o[:,0],o[:,1]]=False;blk=distance_transform_edt(m)*C-.16
     p=np.array(full,float)[:,::-1]*C+C/2+[x0,z0];p,L=resample(p,.03)
-    for it in range(700):
-        n=len(p);l=(np.roll(p,1,0)+np.roll(p,-1,0))/2-p;l2=(np.roll(l,1,0)+np.roll(l,-1,0))/2-l;v=.30*l-.25*l2
-        c=at(dist,p);g=np.stack([at(gxD,p),at(gyD,p)],1);v+=g*np.clip(.185-c,0,.05)[:,None]*.35
+    for it in range(280):
+        n=len(p);l=(np.roll(p,1,0)+np.roll(p,-1,0))/2-p;l2=(np.roll(l,1,0)+np.roll(l,-1,0))/2-l;lw=(np.roll(p,6,0)+np.roll(p,-6,0))/2-p;lw=lw-(np.roll(lw,6,0)+np.roll(lw,-6,0))/2*.55;v=.30*l-.20*l2+.06*lw
+        c=at(dist,p);g=np.stack([at(gxD,p),at(gyD,p)],1);v+=g*np.clip(.250-c,0,.07)[:,None]*.26
         if it%3==0 or len(rep)!=n:
-            d=p[:,None]-p[None];r2=np.hypot(d[...,0],d[...,1]);ii=np.abs(np.arange(n)[:,None]-np.arange(n));ii=np.minimum(ii,n-ii);m=(ii>18)&(r2<.35);rep=(d/np.maximum(r2,1e-3)[...,None]*np.clip(.35-r2,0,.05)[...,None]*m[...,None]).sum(1)/np.maximum(m.sum(1),1)[:,None]*.5
+            d=p[:,None]-p[None];r2=np.hypot(d[...,0],d[...,1]);ii=np.abs(np.arange(n)[:,None]-np.arange(n));ii=np.minimum(ii,n-ii);m=(ii>22)&(r2<.50);rep=(d/np.maximum(r2,1e-3)[...,None]*np.clip(.50-r2,0,.06)[...,None]*m[...,None]).sum(1)/np.maximum(m.sum(1),1)[:,None]*.5
         p=p+v+rep*.6
         if it%40==39:p,L=resample(p,.03)
-    n=len(p);t=np.roll(p,-1,0)-np.roll(p,1,0);h=np.unwrap(np.arctan2(t[:,1],t[:,0]));k=np.abs(np.angle(np.exp(1j*(np.roll(h,-2)-np.roll(h,2)))))/(4*.03);c=at(dist,p);d=p[:,None]-p[None];r2=np.hypot(d[...,0],d[...,1]);ii=np.abs(np.arange(n)[:,None]-np.arange(n));ii=np.minimum(ii,n-ii);sep=np.where(ii>18,r2,9).min(1)
-    turn=np.abs(np.diff(h)).sum();return p,L,c.min(),sep.min(),1/k.max(),turn
+    n=len(p);t=np.roll(p,-1,0)-np.roll(p,1,0);h=np.unwrap(np.arctan2(t[:,1],t[:,0]));k=np.abs(np.angle(np.exp(1j*(np.roll(h,-2)-np.roll(h,2)))))/(4*.03);c=at(dist,p);d=p[:,None]-p[None];r2=np.hypot(d[...,0],d[...,1]);ii=np.abs(np.arange(n)[:,None]-np.arange(n));ii=np.minimum(ii,n-ii);sep=np.where(ii>22,r2,9).min(1)
+    turn=np.abs(np.diff(h)).sum();global LASTW;LASTW=np.minimum(.235,np.minimum(c-.022,sep/2-.012));print('  half width min %.3f median %.3f'%(LASTW.min(),np.median(LASTW)),np.round(np.percentile(LASTW,[5,10,25,75]),3));return p,L,c.min(),sep.min(),1/k.max(),turn
 if __name__=='__main__':
     res=[]
-    for s in (6,2,5):
+    for s in (6,2,1):
         g=gen(s)
         if g: res.append((s,g));print(s,'L %.1f clear %.3f sep %.3f minR %.3f turn %.1f'%g[1:],flush=True)
         else: print(s,'none')
-    def score(g): return min(g[2],.17)*30+min(g[3],.32)*14+min(g[4],.2)*12+g[1]*.12
+    def score(g): return min(g[2],.21)*30+min(g[3],.40)*14+min(g[4],.2)*12+g[1]*.12
     res.sort(key=lambda x:-score(x[1]));best=res[0];print('best',best[0]);p=best[1][0];np.save('track.npy',p);np.save('dist.npy',dist);pickle.dump((x0,z0,C),open('grid.pkl','wb'))
     ims=[]
     for s,g in res[:3]:
-        im=Image.fromarray((~ob*200+40).astype('uint8')).convert('RGB').resize((W*2,H*2));d=ImageDraw.Draw(im);q=[((x-x0)/C*2,(z-z0)/C*2) for x,z in g[0]];d.line(q+q[:1],fill=(220,40,40),width=26);d.line(q+q[:1],fill=(60,60,70),width=20);ims.append(im)
+        im=Image.fromarray((~ob*200+40).astype('uint8')).convert('RGB').resize((W*2,H*2));d=ImageDraw.Draw(im);q=[((x-x0)/C*2,(z-z0)/C*2) for x,z in g[0]];d.line(q+q[:1],fill=(220,40,40),width=38);d.line(q+q[:1],fill=(60,60,70),width=32);ims.append(im)
     o=Image.new('RGB',(W*6,H*2))
     for i,im in enumerate(ims):o.paste(im,(i*W*2,0))
     o.save('trk.png')

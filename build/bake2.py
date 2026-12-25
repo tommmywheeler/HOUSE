@@ -3,11 +3,11 @@ import pickle;from scipy.ndimage import map_coordinates,gaussian_filter1d
 from PIL import Image,ImageDraw
 p=np.load('track.npy');dist=np.load('dist.npy');gx0,gz0,C=pickle.load(open('grid.pkl','rb'))
 def closed(a,s): return gaussian_filter1d(a,s,axis=0,mode='wrap')
-p=closed(p,1.2);q=np.vstack([p,p[:1]]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];Ltot=l[-1];n=int(Ltot/.016)//5*5;t=np.linspace(0,Ltot,n,endpoint=False);p=np.stack([np.interp(t,l,q[:,i]) for i in (0,1)],1)
+p=closed(p,2.2);q=np.vstack([p,p[:1]]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];Ltot=l[-1];n=int(Ltot/.016)//5*5;t=np.linspace(0,Ltot,n,endpoint=False);p=np.stack([np.interp(t,l,q[:,i]) for i in (0,1)],1)
 # start line on the long run past the fridge
 i0=np.hypot(p[:,0]-1.35*K,p[:,1]+.72*K).argmin();p=np.roll(p,-i0,0);ds=Ltot/n
 T=closed(np.roll(p,-1,0)-np.roll(p,1,0),3);T/=np.hypot(*T.T)[:,None];Nn=np.stack([-T[:,1],T[:,0]],1) # to the right of travel in x,s
-cl=map_coordinates(dist,[(p[:,1]-gz0)/C-.5,(p[:,0]-gx0)/C-.5],order=1);hw=np.minimum(.148,cl-.03);hw=np.minimum(hw,np.minimum.reduce([np.roll(hw,k) for k in range(-12,13)]));hw=closed(hw,10)
+cl=map_coordinates(dist,[(p[:,1]-gz0)/C-.5,(p[:,0]-gx0)/C-.5],order=1);d2=np.hypot(p[:,None,0]-p[None,:,0],p[:,None,1]-p[None,:,1]);ii=np.abs(np.arange(n)[:,None]-np.arange(n));ii=np.minimum(ii,n-ii);sep=np.where(ii*ds>.66,d2,9).min(1);hw=np.minimum(.235,np.minimum(cl-.022,sep/2-.014));hw=np.minimum(hw,np.minimum.reduce([np.roll(hw,k) for k in range(-12,13)]));hw=closed(hw,10)
 rug=np.zeros(n)
 for e0,s0,e1,s1 in ((-2.6,.75,-1.2,2.1),(-1.5,-1.0,-.92,.95)): rug=np.maximum(rug,((p[:,0]>e0*K-.16)&(p[:,0]<e1*K+.16)&(p[:,1]>s0*K-.16)&(p[:,1]<s1*K+.16))*.0145)
 z=rug+.0009
@@ -38,10 +38,10 @@ def lbox(s,o0,o1,l0,l1,h0,h1,m,b=.0003): # box in the local frame at distance s
 w0=hw[0]-kw;nc=12
 for i in range(nc):
     for j in range(3): lbox(0,-w0+2*w0*i/nc,-w0+2*w0*(i+1)/nc,-.024+j*.016,-.024+(j+1)*.016,0,.0006,'paint' if (i+j)%2 else 'tblk',0)
-GR=[(-.125-.115*i,(-1 if i%2==0 else 1)*.060) for i in range(6)]
+GR=[(-.125-.115*i,(-1 if i%2==0 else 1)*.078) for i in range(6)]
 for s,o in GR:
-    lbox(s,o-.040,o+.040,.085,.088,0,.0005,'paint',0)
-    for q in (-.040,.037): lbox(s,o+q,o+q+.003,.055,.085,0,.0005,'paint',0)
+    lbox(s,o-.034,o+.034,.070,.073,0,.0005,'paint',0)
+    for q in (-.034,.031): lbox(s,o+q,o+q+.003,.045,.070,0,.0005,'paint',0)
 # start gantry in bricks
 G=hw[0]+.03
 for sg in (-1,1):
@@ -70,6 +70,7 @@ w_=wd.node_tree.nodes['Background'];w_.inputs[0].default_value=(1,1,1,1);w_.inpu
 AO={}
 for n_ in MAT:
     if n_ not in BM: BM[n_]=bmat(n_,MAT[n_])
+_g=BM['p_glass'];_g.use_nodes=True;_nt=_g.node_tree;_nt.nodes.clear();_o=_nt.nodes.new('ShaderNodeOutputMaterial');_t=_nt.nodes.new('ShaderNodeBsdfTransparent');_nt.links.new(_t.outputs[0],_o.inputs[0])
 for n_,d in CC.items():
     OUT.clear();ks=[]
     for m,l in d.items(): 

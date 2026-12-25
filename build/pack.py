@@ -94,7 +94,8 @@ E=np.vstack([F[:,:2],F[:,1:]]);_,lab=connected_components(coo_matrix((np.ones(le
 mv=np.zeros(len(V),int);mv[F.ravel()]=np.repeat(MI,3);cn=np.bincount(lab);ce=np.stack([np.bincount(lab,V[:,i]) for i in range(3)],1)/cn[:,None];fm=np.zeros(len(cn),int);fm[lab]=mv
 for c,m in zip(ce,fm):
     if sl[m] in ('bulb','fairy','fairyr'): gl.append([*[round(float(v),3) for v in c],['bulb','fairy','fairyr'].index(sl[m])])
+MAT['steel']=dict(MAT['steel'],col='#c2c4c6',rough=.36,metal=.92,nrm=None,tex=None);MAT['chrome']=dict(MAT['chrome'],rough=.16)
 used={p['m'] for p in prims};MAT={k:v for k,v in MAT.items() if k in used}
 ph,pw=RC['pl'].shape[:2]
 hd=dict(race=dict(pose=[[float(x) for x in q] for q in RC['pose']],names=list(RC['cars']),track=np.round(RC['track'],4).tolist(),length=RC['L'],sdf=[float(sx0),float(sz0),sC,dd.shape[1],dd.shape[0]],car=dict(lo=[-.12,-.02,-.06],sc=[.24,.10,.12]),probe=[float(RC['pg'][0])-.025,float(RC['pg'][1])-.025,pw*.05,ph*.05]),lo=lo.tolist(),sc=sc.tolist(),prims=prims,mat=MAT,rng=RNG,occ=dict(x0=float(x0),z0=float(z0),c=C,w=W,h=Hh,**occ),glow=gl)
-h=json.dumps(hd,default=float).encode();h+=b' '*(-len(h)%4);raw=np.array([len(h)],'u4').tobytes()+h+b''.join(blob);z=gzip.compress(raw,9);open('site/house.bin','wb').write(z);print('raw',len(raw)/1e6,'gz',len(z)/1e6,'prims',len(prims),'glow',len(gl))
+h=json.dumps(hd,default=float).encode();h+=b' '*(-len(h)%4);raw=np.array([len(h)],'u4').tobytes()+h+b''.join(blob);z=gzip.compress(raw,9);open('house.bin','wb').write(z);print('raw',len(raw)/1e6,'gz',len(z)/1e6,'prims',len(prims),'glow',len(gl))
