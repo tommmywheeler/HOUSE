@@ -9,4 +9,4 @@ A toy car race on the floor of a realistic 3D house. Six brick-built cars, one c
 - `light.jpg`, `probe.png`: pre-calculated lighting
 - `build/`: Python scripts that generate all of the above (Blender's `bpy`, numpy, scipy)
 
-**Controls:** arrows or WASD to drive, Space to jump (hold it through a bend to drift, let go for a boost), E to use an item, R for the last checkpoint, M for sound, Esc or P for the menu, F for fullscreen. On a phone, use the pad and the Jump and item buttons.
+**Controls:** arrows or WASD to drive, Space to jump (hold it through a bend to drift, let go for a boost), E to use an item, R to get back on track, M for sound, Esc or P for the menu, F for fullscreen. On a phone the car speeds up by itself: slide your left thumb to steer, pull it down to brake, and use the Jump, Brake and item buttons.
