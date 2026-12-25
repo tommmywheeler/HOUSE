@@ -2,10 +2,10 @@ from geo import *
 import numpy as np
 r=np.random.default_rng(11)
 H=2.42
-mat('wall','#f3eee5',.93); mat('ceil','#f4f0e8',.95); mat('cap','#1c1d30',.9); mat('trim','#f3efe6',.45); mat('door','#f4f3ee',.35)
+mat('wall','#f3eee5',.9,nrm='plas_n',uv=.5,ns=.22); mat('ceil','#f6f3ec',.95,nrm='plas_n',uv=.5,ns=.18); mat('cap','#1c1d30',.9); mat('trim','#f3efe6',.45); mat('door','#f4f3ee',.35)
 mat('herr','#ffffff',.36,tex='herr',nrm='herr_n',uv=2.4,ns=.5); mat('oakf','#ffffff',.34,tex='oak',nrm='oak_n',uv=3.2,ns=.5); mat('carpet','#3a302c',.98,nrm='fab_n',uv=.06,ns=.35)
 mat('map','#ffffff',.7,tex='map'); mat('art','#ffffff',.6,tex='art'); mat('frameb','#17171a',.35); mat('framew','#efece5',.5)
-mat('cab','#adb0a3',.38); mat('cabin','#8d8e81',.7); mat('quartz','#ffffff',.18,tex='quartz',uv=1.2); mat('steel','#b9b6b0',.28,1); mat('chrome','#d8d6d2',.12,1); mat('black','#141416',.4); mat('gloss','#08080a',.08); mat('iron','#26231f',.55,.6)
+mat('cab','#adb0a3',.38); mat('cabin','#8d8e81',.7); mat('quartz','#ffffff',.18,tex='quartz',uv=1.2); mat('steel','#c9c8c6',.26,1,nrm='brush_n',uv=.25,ns=.10); mat('chrome','#d8d6d2',.12,1); mat('black','#141416',.4); mat('gloss','#08080a',.08); mat('iron','#26231f',.55,.6)
 mat('glass','#070b14',.05); mat('shut','#b9b4a8',.55); mat('blind','#ebe7de',.5); mat('rad','#ece6d8',.4)
 mat('oak','#b98650',.5,tex='grain',uv=.9); mat('pine','#d79a55',.45,tex='grain',uv=.9); mat('dark','#4a382c',.5,tex='grain',uv=.9); mat('cream','#e6d9c8',.6); mat('sage','#a6a997',.55)
 mat('sofa','#8a7a6c',.85,nrm='fab_n',uv=.06,ns=.35); mat('sofad','#857567',.88,nrm='fab_n',uv=.06,ns=.35); mat('fur','#9c8a78',1,tex='fur',nrm='fur_n',uv=.5,ns=.45); mat('green','#2f463f',.8,nrm='fab_n',uv=.06,ns=.35); mat('navy','#1d3a54',.8,nrm='fab_n',uv=.06,ns=.35)
@@ -274,7 +274,7 @@ def stool(e,s):
         cyl((x+a,y-.14,.62),(x+a*1.2,y-.17,0),.018,'blue',n=8);cyl((x+a*1.2,y+.18,0),(x+a,y+.16,1.0),.018,'blue',n=8);cyl((x+a*1.1,y-.16,.3),(x+a*1.1,y+.17,.3),.012,'blue',n=6)
     cyl((x-.17,y-.16,.2),(x+.17,y-.16,.2),.012,'blue',n=6)
     for z,h in ((.96,.08),(.8,.05)): rbox((x,y+.165,z),(.34,.022,h),.01,'blue',seg=2)
-stool(4.0,1.55);stool(4.6,1.55)
+stool(3.95,1.5);stool(4.45,1.5)
 # worktop: coffee machine, crock pot, fruit bowl
 x,y=4.88,.18;B(x-.14,y-.15,.91,x+.14,y+.15,1.24,'steel',.012);B(x-.22,y-.14,.91,x-.12,y+.14,.955,'steel',.006);B(x-.2,y-.13,1.14,x-.13,y+.13,1.24,'steel',.01);cyl(((x-.17)*K,y*K,1.09),((x-.17)*K,y*K,1.14),.03,'chrome',n=14);cyl(((x-.17)*K,y*K,1.105),((x-.32)*K,y*K,1.095),.011,'black',n=8);lathe((x+.02)*K,y*K,[(.05,1.24),(.075,1.36),(0,1.365)],'gloss',16)
 lathe(4.5*K,.98*K,[(0,.912),(.14,.912),(.17,.93),(.17,1.07),(.175,1.075),(.15,1.095),(.05,1.12),(0,1.122)],'steel',28);lathe(4.5*K,.98*K,[(.0,1.12),(.02,1.122),(.02,1.145),(0,1.15)],'black',12)
@@ -462,9 +462,10 @@ pic('E',-3.5,.42,1.35,1.85,.72,6,'pc2',.004);pic('N',-3.2,5.05,1.35,1.8,.36,7,'p
 # corner lamp
 lathe(-3.3*K,4.45*K,[(0,.5),(.17,.5),(.17,.525),(0,.525)],'dark',20);cyl((-3.3*K,4.45*K,0),(-3.3*K,4.45*K,.5),.02,'black');cyl((-3.38*K,4.5*K,.52),(-3.38*K,4.5*K,1.25),.008,'steel');cyl((-3.38*K,4.5*K,1.25),(-3.28*K,4.5*K,1.25),.008,'steel');lathe(-3.28*K,4.5*K,[(.02,1.25),(.03,1.2),(.0,1.2)],'steel',12);lathe(-3.28*K,4.5*K,[(.05,1.2),(.055,1.02)],'cglass',18);ball((-3.28*K,4.5*K,1.12),.026,'bulb',9)
 # sideboard
-sx0,sx1,sy0,sy1=1.62*K,2.06*K,1.78*K,3.82*K
+sx0,sx1,sy0,sy1=1.61*K,2.165*K,1.78*K,3.82*K
 box(sx0,sy0+.03,.14,sx1-.02,sy1-.03,.80,'cream',.004);box(sx0,sy0,.80,sx1+.015,sy1,.84,'dark',.01)
-for y in (sy0+.2,sy1-.2): box(sx0+.02,y-.05,.02,sx1-.02,y+.05,.14,'cream',.012);box(sx0+.0,y-.055,0,sx1+.02,y+.055,.05,'cream',.012)
+for y in (sy0+.09,(sy0+sy1)/2,sy1-.09):
+    for x in (sx0+.035,sx1-.055): lathe(x,y,[(0,0),(.017,0),(.022,.03),(.03,.09),(.032,.14),(0,.14)],'cream',18)
 f=loc('E',(sx1-.02)/K);yy=np.linspace((sy0+.05)/K,(sy1-.05)/K,6)
 for i in range(5):
     a0,a1=yy[i]+.006,yy[i+1]-.006
@@ -502,7 +503,7 @@ for e,s in SPOTS: lathe(e*K,s*K,[(0,H-.05),(.13,H-.05),(.15,H-.03),(.15,H)],'sha
 lathe(.75*K,4.4*K,[(.09,H-.18),(.15,H-.40)],'shade',28);cyl((.75*K,4.4*K,H-.2),(.75*K,4.4*K,H),.004,'black',n=5)
 # ---------- Christmas tree ----------
 cx,cy=3.45*K,4.98*K
-cyl((cx,cy,0),(cx,cy,2.1),.035,'bark',.008,n=10);lathe(cx,cy,[(0,0),(.17,0),(.2,.2),(0,.2)],'gift1',20)
+cyl((cx,cy,0),(cx,cy,2.1),.035,'bark',.008,n=10);lathe(cx,cy,[(0,0),(.115,0),(.14,.16),(.145,.17),(0,.17)],'gift1',28)
 V=[];N=[];F=[];tips=[]
 def needles(a,b_,n,l):
     a,b_=np.array(a),np.array(b_);d=b_-a;L=np.linalg.norm(d);d/=L;u=np.cross(d,[0,0,1.]);u/=np.linalg.norm(u)+1e-9;v_=np.cross(u,d)
@@ -527,7 +528,7 @@ for i in range(210):
 for i in range(46):
     z=r.uniform(.35,1.85);R0=(.70*(1-(z-.15)/1.98)**.85+.03)*.99;a=-np.pi/2+r.normal()*1.15;q=np.array([cx+np.cos(a)*R0,cy+np.sin(a)*R0,z-.05]);m_=['bau1','bau2','bau3','bau1','oak'][i%5];ball(q,r.uniform(.026,.042),m_,10);cyl(q,q+[0,0,.06],.0015,'gold',n=4,cap=False)
 lathe(cx,cy,[(.0,2.04),(.075,2.02),(.02,2.16),(.022,2.2),(0,2.225)],'white',18)
-for e,s,w_,d_,h_,a,m_ in ((2.75,4.75,.36,.28,.2,.3,'gift1'),(2.95,4.45,.3,.24,.14,-.3,'gift2'),(4.05,4.72,.32,.3,.24,.2,'gift1'),(3.75,4.4,.26,.2,.12,.6,'gift2')):
+for e,s,w_,d_,h_,a,m_ in ((3.38,4.52,.30,.22,.2,.12,'gift1'),(3.62,4.42,.24,.2,.13,-.35,'gift2'),(2.42,4.86,.22,.2,.24,.1,'gift2')):
     R=rotz(a);c=(e*K,s*K,0);box(c[0]-w_/2,c[1]-d_/2,.001,c[0]+w_/2,c[1]+d_/2,h_,m_,.004,R=R,c=c);rb='gift2' if m_=='gift1' else 'gift1';box(c[0]-.015,c[1]-d_/2-.002,0,c[0]+.015,c[1]+d_/2+.002,h_+.002,rb,.001,R=R,c=c,lm=False);box(c[0]-w_/2-.002,c[1]-.015,0,c[0]+w_/2+.002,c[1]+.015,h_+.002,rb,.001,R=R,c=c,lm=False)
 LIGHTS=[] # e,s,z,colour,watts,radius
 W1=(1,.83,.64);W2=(1,.88,.73)

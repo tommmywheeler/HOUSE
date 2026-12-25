@@ -33,6 +33,7 @@ Y,X=np.mgrid[0:512,0:512]/512.;n_=24;u,v=X*n_,Y*n_;ck=(np.floor(u)+np.floor(v))%
 fur=noise(1024,1.6,7,10)+.8*noise(1024,7,1.6,11)+noise(1024,26,26,12)*.35;nrm(fur,.4,'fur_n');save(.5+np.repeat((fur/fur.std())[...,None],3,2)*.02,'fur')
 p=np.abs(((X+Y)*4)%1-.5);q_=np.abs(((X-Y)*4)%1-.5);quilt=np.minimum(.5-p,.5-q_);nrm(gaussian_filter(np.minimum(quilt/.16,1)**.7*7,2.2,mode='wrap'),1.,'quilt_n')
 R_=np.abs(np.sin(np.pi*Y*16))**.8;row=np.floor(Y*16);br=np.abs(np.sin(np.pi*(X*20+np.where(row%2==0,1,-1)*((Y*16)%1)*.9)))**.7;jh=R_*(.45+.55*br);nrm(jh*5,1.,'jute_n');k_=(.74+.26*jh)[...,None];save(np.array([.70,.565,.375])*k_,'jute')
+nrm(noise(1024,5,5,41)*.9+noise(1024,14,14,42)*1.4,.5,'plas_n');nrm(noise(512,60,.7,43),.7,'brush_n')
 nrm(gaussian_filter(np.abs(np.sin(np.pi*Y*16))**.7*6,1.2,mode='wrap'),1.,'rib_n')
 q=.5+noise(1024,40,60,20)*.5; v=np.exp(-np.abs(noise(1024,60,60,21)+noise(1024,12,12,22)*.25)*26); qz=np.stack([.86-.10*v,.845-.11*v,.82-.12*v],-1)+noise(1024,30,30,23)[...,None]*.008; save(qz,'quartz')
 # silver star cloth

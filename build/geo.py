@@ -4,7 +4,7 @@ K=1.04
 MAT={} ; OUT={}
 def mat(n,col,rough=.6,metal=0,tex=None,nrm=None,uv=1.,ns=1.,emit=0,kind='std',side=0): MAT[n]=dict(col=col,rough=rough,metal=metal,tex=tex,nrm=nrm,uv=uv,ns=ns,emit=emit,kind=kind,side=side)
 SHELL={'wall','ceil','herr','oakf','carpet','map','quartz','rib','jute'}
-SUB={'trim':.26,'cab':.15,'door':.2,'frameb':.3,'framew':.3,'fairy':9,'steel':.16,'shut':.4,'blind':.5,'cap':9,'needle':9,'leaf':9,'bark':9,'glass':9,'rad':.3,'iron':.25,'chrome':.25}
+SUB={'trim':.26,'cab':.11,'door':.2,'frameb':.3,'framew':.3,'fairy':9,'steel':.16,'shut':.4,'blind':.5,'cap':9,'needle':9,'leaf':9,'bark':9,'glass':9,'rad':.3,'iron':.25,'chrome':.25}
 def subdiv(V,N,U,F,L):
     for _ in range(14):
         P=V[F];e=np.stack([np.linalg.norm(P[:,1]-P[:,0],axis=1),np.linalg.norm(P[:,2]-P[:,1],axis=1),np.linalg.norm(P[:,0]-P[:,2],axis=1)],1);k=e.argmax(1);big=e.max(1)>L
@@ -23,7 +23,7 @@ def add(m,V,N,F,UV=None,lm=True):
     if UV is None:
         ax=np.abs(N).argmax(1); UV=np.where((ax==0)[:,None],V[:,[2,1]],np.where((ax==1)[:,None],V[:,[0,2]],V[:,[0,1]]))
     UV=np.asarray(UV,float)
-    if not lm and len(F) and MAT[m]['kind']=='std' and not m.startswith('p_'): V,N,UV,F=subdiv(V,N,UV,F,SUB.get(m,.11))
+    if not lm and len(F) and MAT[m]['kind']=='std' and not m.startswith('p_'): V,N,UV,F=subdiv(V,N,UV,F,SUB.get(m,.085))
     OUT.setdefault((m,lm),[]).append((V,N,UV/MAT[m]['uv'],F))
 def box(x0,s0,z0,x1,s1,z1,m,b=.004,skip='',lm=True,R=None,c=None):
     lo=np.minimum([x0,s0,z0],[x1,s1,z1]);hi=np.maximum([x0,s0,z0],[x1,s1,z1]); d=hi-lo; b=min(b,d.min()*.45); long=int(d.argmax())

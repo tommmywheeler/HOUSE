@@ -29,7 +29,7 @@ def smooth(V,N,L):
         L=out
     return L
 g_=D['geo']['VC'];D['vc']=smooth(g_[0],g_[1],D['vc'].astype('f4'))
-V_,N_,_,F_,MI_,sl_=g_;tv=np.unique(F_[MI_==sl_.index('trim')]);tv=tv[(V_[tv,1]<.142)&(np.abs(N_[tv,1])<.75)]
+V_,N_,_,F_,MI_,sl_=g_;tv=np.unique(F_[MI_==sl_.index('trim')]);tv=tv[(V_[tv,1]<.142)&(np.abs(N_[tv,1])<.75)&~((np.abs(V_[tv,0]-.93*1.04)<.006)&(V_[tv,2]>.55)&(V_[tv,2]<4.2))]
 px,pz,pc_=RC['pg'];PL_=RC['pl'];q=V_[tv]+N_[tv]*.085;ii=np.clip(((q[:,0]-px)/pc_).round().astype(int),0,PL_.shape[1]-1);jj=np.clip(((q[:,2]-pz)/pc_).round().astype(int),0,PL_.shape[0]-1);new=PL_[jj,ii]*(.80+.9*V_[tv,1:2]);up=np.maximum(new,D['vc'][tv]*.6)
 tt=cKDTree(np.c_[V_[tv],N_[tv]*.3]);dq,iq=tt.query(np.c_[V_[tv],N_[tv]*.3],k=min(20,len(tv)));w_=np.exp(-(dq/.25)**2);D['vc'][tv]=(up[iq]*w_[...,None]).sum(1)/w_.sum(1)[:,None]
 Vn,nl=D['np'];d_,i_=cKDTree(Vn).query(D['geo']['ND'][0],k=9);D['nd']=nl[i_].mean(1)
@@ -40,15 +40,19 @@ def put(a):
     global off
     b=a.tobytes();b+=b'\0'*(-len(b)%4);blob.append(b);o=off;off+=len(b);return o
 allV=np.vstack([D['geo'][k][0] for k in D['geo']]);lo=allV.min(0);hi=allV.max(0);sc=(hi-lo)
+def cellof(V,F):
+    c=V[F].mean(1);x,z=c[:,0],c[:,2];return np.where(x<.068,np.where(z<1.0,0,1),np.where(x<1.63,np.where(z<.6,2,3),np.where(z<.7,4,5)))
 for g,(V,N,U,F,MI,slots) in D['geo'].items():
-    for i,m in enumerate(slots):
-        f=F[MI==i]
+  CE_=cellof(V,F)
+  for i,m in enumerate(slots):
+    for ce in range(6):
+        sel=(MI==i)&(CE_==ce);f=F[sel]
         if not len(f): continue
         if g=='LM':
-            c=np.repeat(np.where(MI==i)[0],3)*3+np.tile([0,1,2],len(f));lu=np.round(np.clip(D['u'][c],0,1)*65535).astype('u2');key=np.c_[f.ravel(),lu.astype(int)];un,inv=np.unique(key,axis=0,return_inverse=True);vi=un[:,0];ind=inv.ravel()
+            c=np.repeat(np.where(sel)[0],3)*3+np.tile([0,1,2],len(f));lu=np.round(np.clip(D['u'][c],0,1)*65535).astype('u2');key=np.c_[f.ravel(),lu.astype(int)];un,inv=np.unique(key,axis=0,return_inverse=True);vi=un[:,0];ind=inv.ravel()
         else: vi,ind=np.unique(f.ravel(),return_inverse=True);ind=ind.ravel()
         uv=U[vi];uv=uv-np.floor(uv.min(0)) if MAT[m]['tex'] not in ('art','map') else uv;us=float(np.abs(uv).max()) or 1.
-        p=dict(m=m,g=g,n=len(vi),i=len(ind),us=us,p=put(np.c_[np.round((V[vi]-lo)/sc*65535),np.zeros(len(vi))].astype('u2')),nr=put(np.c_[np.round(N[vi]*127),np.zeros(len(vi))].astype('i1')),uv=put(np.round(uv/us*32767).astype('i2')))
+        p=dict(m=m,g=g,ce=ce,n=len(vi),i=len(ind),us=us,p=put(np.c_[np.round((V[vi]-lo)/sc*65535),np.zeros(len(vi))].astype('u2')),nr=put(np.c_[np.round(N[vi]*127),np.zeros(len(vi))].astype('i1')),uv=put(np.round(uv/us*32767).astype('i2')))
         if g=='LM':p['l']=put(un[:,1:].astype('u2'))
         if g=='VC':p['c']=put(np.c_[np.round(np.sqrt(np.clip(D['vc'][vi],0,RNG)/RNG)*255),np.full(len(vi),255)].astype('u1'))
         if g=='ND':p['g']='VC';p['c']=put(np.c_[np.round(np.sqrt(np.clip(D['nd'][vi],0,RNG)/RNG)*255),np.full(len(vi),255)].astype('u1'))

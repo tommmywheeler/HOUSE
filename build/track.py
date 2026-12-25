@@ -2,7 +2,7 @@ import pickle,numpy as np,heapq
 from PIL import Image,ImageDraw
 from scipy.ndimage import distance_transform_edt,map_coordinates,gaussian_filter1d
 from matplotlib.path import Path
-D=pickle.load(open('baked.pkl','rb'));K=1.04;C=.02
+D=pickle.load(open('geo.pkl','rb'));K=1.04;C=.02
 allV=D['geo']['LM'][0];lo=allV.min(0);hi=allV.max(0);x0,z0=lo[0]-.2,lo[2]-.2;W,H=int((hi[0]-lo[0]+.4)/C),int((hi[2]-lo[2]+.4)/C)
 exec(open('scene.py').read().split('CE=lambda')[0].split('# ---------- shell ----------')[1].split("poly(LR")[0])
 gx,gy=np.meshgrid(x0+(np.arange(W)+.5)*C,z0+(np.arange(H)+.5)*C);pp=np.c_[gx.ravel(),gy.ravel()];ins=np.zeros(W*H,bool)
@@ -18,7 +18,7 @@ dist=distance_transform_edt(~ob)*C;gyD,gxD=np.gradient(dist,C)
 at=lambda A,p:map_coordinates(A,[(p[:,1]-z0)/C-.5,(p[:,0]-x0)/C-.5],order=1,mode='nearest')
 cell=lambda p:(int((p[1]*K-z0)/C),int((p[0]*K-x0)/C))
 def astar(s,g,blk):
-    cl=np.minimum(dist,blk);ok=cl>.12;cost=1+6*np.clip((.24-cl)/.12,0,1)**2
+    cl=np.minimum(dist,blk);ok=cl>.11;cost=1+6*np.clip((.24-cl)/.12,0,1)**2
     def near(c):
         if ok[c]: return c
         Y,X=np.where(ok);i=((Y-c[0])**2+(X-c[1])**2).argmin();return (Y[i],X[i])
@@ -39,9 +39,9 @@ def resample(p,ds):
     q=np.vstack([p,p[:1]]);l=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];n=int(l[-1]/ds);t=np.linspace(0,l[-1],n,endpoint=False);return np.stack([np.interp(t,l,q[:,i]) for i in (0,1)],1),l[-1]
 def gen(seed):
     r=np.random.default_rng(seed);j=lambda e,s,d=.12:(e+r.uniform(-d,d),s+r.uniform(-d,d));ch=lambda *o:o[r.integers(len(o))]
-    w=[j(.45,-.72,.05),j(-1.0,-1.2,.08),j(-1.9,-1.42,.04),j(-2.75,-1.42,.04),j(-3.02,-.8,.03),j(-3.02,.0,.05),j(-2.75,.30,.03),*ch([j(-2.3,.28,.03),j(-1.7,.1,.05)],[j(-2.3,.28,.03),j(-1.75,.25,.04)]),*ch([j(-1.35,.75,.05)],[j(-1.2,.6,.05)]),j(-.95,1.7,.1),j(-1.0,2.9,.1),*ch([j(-1.76,3.95,.05),j(-1.76,4.55,.05),j(-.95,4.6,.05)],[j(-1.76,4.3,.06),j(-.9,4.7,.05)]),j(-.62,3.3,.05),j(-.62,1.6,.06),j(-.45,.42,.04),
-       j(.22,.35,.03),j(.36,1.2,.0),j(.36,2.8,.0),j(.45,4.3,.05),j(.95,4.55,.08),j(.72,3.9,.03),j(.70,2.8,.0),j(.70,1.2,.0),j(.85,.28,.04),
-       j(1.8,.35,.1),*ch([(2.72,2.25),(2.70,3.02),(2.72,3.78)],[(2.38,2.2),(2.38,3.0),(2.38,3.8)],[(2.38,2.2),(2.70,3.02),(2.38,3.9)]),j(2.45,4.28,.05),*ch([(3.2,4.02)],[(3.05,4.05)]),j(3.55,3.4,.12),j(3.55,2.5,.12),j(3.4,1.68,.06),j(2.72,1.15,.08),
+    w=[j(.45,-.72,.05),j(-1.0,-1.2,.08),j(-1.9,-1.42,.04),j(-2.75,-1.42,.04),j(-3.0,-.8,.03),j(-3.0,.3,.03),j(-2.95,1.07,.02),j(-2.98,1.8,.03),j(-3.0,2.8,.04),j(-2.98,3.55,.04),*ch([j(-2.3,3.75,.04)],[j(-2.35,3.9,.03)]),j(-1.76,4.1,.05),j(-1.76,4.62,.04),j(-.98,4.78,.04),j(-.68,4.2,.05),j(-.72,3.1,.08),j(-.95,2.3,.08),j(-1.58,1.62,.02),j(-1.85,.95,.04),j(-1.93,.1,.05),j(-1.25,-.38,.06),j(-.6,.1,.05),j(-.05,.30,.03),
+       j(.36,.9,.0),j(.36,2.8,.0),j(.42,4.35,.03),j(.95,4.5,.06),j(.72,3.9,.02),j(.70,2.8,.0),j(.70,1.2,.0),j(.85,.28,.03),
+       j(1.70,.75,.03),(1.83,1.45),(1.835,2.3),(1.835,3.3),(1.84,3.95),j(2.38,4.3,.03),j(2.78,4.72,.03),j(3.02,5.2,.02),(3.45,5.36),j(3.93,5.18,.02),j(4.15,4.5,.03),j(4.35,3.9,.03),(4.72,3.4),(4.72,2.6),j(4.3,2.25,.03),j(3.55,2.42,.06),(2.98,2.27),(2.62,2.24),j(2.33,1.75,.03),j(2.72,1.05,.05),
        j(3.1,.3,.08),j(4.15,.2,.1),j(4.2,-1.0,.08),j(4.15,-2.6,.08),j(3.6,-2.65,.05),j(3.55,-1.5,.06),j(2.9,-.75,.08),j(1.7,-.7,.08)]
     full=[];blk=np.full((H,W),9.)
     for a_,b_ in zip(w,w[1:]+w[:1]):
@@ -66,7 +66,7 @@ def gen(seed):
     turn=np.abs(np.diff(h)).sum();return p,L,c.min(),sep.min(),1/k.max(),turn
 if __name__=='__main__':
     res=[]
-    for s in range(8):
+    for s in (6,2,5):
         g=gen(s)
         if g: res.append((s,g));print(s,'L %.1f clear %.3f sep %.3f minR %.3f turn %.1f'%g[1:],flush=True)
         else: print(s,'none')
