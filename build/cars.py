@@ -2,7 +2,7 @@ from geo import *
 import geo
 U=.008;P=.0032
 def carmats():
-    for n,c,r,m in (('p_grey','#9fa3a6',.22,0),('p_dgrey','#4c5055',.25,0),('p_black','#121316',.25,0),('p_red','#b3121a',.2,0),('p_blue','#0f63b8',.2,0),('p_orange','#e8650e',.2,0),('p_yellow','#f5b800',.2,0),('p_pink','#e2358f',.2,0),('p_white','#eeeeea',.2,0),('p_navy','#1a2c50',.22,0),('p_green','#0d7a4a',.2,0),('p_cream','#f2e3b8',.15,0),('p_tail','#e01616',.12,0),('p_amber','#ff9a1a',.12,0),('p_tyre','#0c0c0d',.8,0),('p_rim','#c9cbce',.25,.9),('p_chrome','#e2e2e2',.12,1),('p_glass','#0b1016',.05,0)): mat(n,c,r,m)
+    for n,c,r,m in (('p_grey','#b4b8bb',.22,0),('p_dgrey','#4c5055',.25,0),('p_black','#121316',.25,0),('p_red','#b3121a',.2,0),('p_blue','#0f63b8',.2,0),('p_orange','#e8650e',.2,0),('p_yellow','#f5b800',.2,0),('p_pink','#e2358f',.2,0),('p_white','#eeeeea',.2,0),('p_navy','#1a2c50',.22,0),('p_green','#0d7a4a',.2,0),('p_cream','#f2e3b8',.15,0),('p_tail','#e01616',.12,0),('p_amber','#ff9a1a',.12,0),('p_tyre','#0c0c0d',.8,0),('p_rim','#c9cbce',.25,.9),('p_chrome','#e2e2e2',.12,1),('p_glass','#0b1016',.05,0)): mat(n,c,r,m)
 def hexa(b,t,m):
     # b,t: four corners each (x,s,z), same winding
     v=np.array(list(b)+list(t),float);c=v.mean(0)
@@ -31,8 +31,13 @@ def wheel_(x,s,r,w,rim,sp):
     ring(x,a,b,r,r*.70,r,'p_tyre');ring(x,b,b+sg*.0004,r,r*.72,r*.93,'p_tyre');ring(x,b-sg*.004,b-sg*.0036,r,0,r*.72,'p_black');ring(x,b-sg*.004,b-sg*.0004,r,r*.64,r*.73,rim)
     for i in range(sp):
         t=i*2*np.pi/sp;d=np.array([np.cos(t),0,np.sin(t)]);o=np.array([x,b-sg*.0014,r]);cyl(o,o+d*r*.68,.0011 if sp<9 else .0007,rim,n=5,cap=False)
-    cyl((x,b-sg*.002,r),(x,b+sg*.0002,r),.0024,rim,n=12)
-def arch(x,sg,r,m,w=.0105,y=.0325,t=.0042): ring(x,sg*(y-w),sg*y,r,r+.0012,r+.0012+t,m,-.12,np.pi+.12,22)
+    cyl((x,b-sg*.002,r),(x,b+sg*.0002,r),.0024,rim,n=12);ring(x,b-sg*.0035,b-sg*.0030,r,r*.18,r*.52,'p_chrome')
+    for i in range(5): q=i*2*np.pi/5+.3;cyl((x+.0036*np.cos(q),b-sg*.0008,r+.0036*np.sin(q)),(x+.0036*np.cos(q),b-sg*.0001,r+.0036*np.sin(q)),.0005,'p_black',n=6)
+    for i in range(26):
+        q=i*2*np.pi/26;R=np.array([[np.cos(q),0,-np.sin(q)],[0,1,0],[np.sin(q),0,np.cos(q)]])
+        for lo,hi,o in ((.08,.46,0),(.54,.92,.5)): 
+            q2=q+o*2*np.pi/26;R=np.array([[np.cos(q2),0,-np.sin(q2)],[0,1,0],[np.sin(q2),0,np.cos(q2)]]);box(x-.0009,a+(b-a)*lo,2*r-.0006,x+.0009,a+(b-a)*hi,2*r+.0005,'p_tyre',.0002,R=R,c=(x,0,r))
+def arch(x,sg,r,m,w=.0105,y=.0325,t=.0042): ring(x,sg*(y-w),sg*y,r,r+.0012,r+.0012+t,m,-.12,np.pi+.12,40);ring(x,sg*y,sg*(y+.0007),r,r+.0016,r+.0008+t*.55,m,-.12,np.pi+.12,40)
 def body(st,cols,z0=.0085,seam=.00035,cw=.007):
     # st: (x, half width, deck height); three lanes so the middle can be a stripe
     for (xa,wa,za),(xb,wb,zb) in zip(st[:-1],st[1:]):
@@ -134,7 +139,15 @@ def white():
     hexa([(-.0640,-.0295,.0245),(-.0640,.0295,.0245),(-.0820,.0295,.0285),(-.0820,-.0295,.0285)],[(-.0640,-.0295,.0258),(-.0640,.0295,.0258),(-.0825,.0295,.0312),(-.0825,-.0295,.0312)],'p_navy');hexa([(-.0080,-.0060,.0400),(-.0080,.0060,.0400),(-.0230,.0060,.0400),(-.0230,-.0060,.0400)],[(-.0090,-.0055,.0440),(-.0090,.0055,.0440),(-.0230,.0050,.0405),(-.0230,-.0050,.0405)],'p_white');bx(-.0082,-.0045,.0408,-.0074,.0045,.0432,'p_black',.0002)
     sym(lambda g:[cyl((-.0770,g*(.0040+i*.0050),.0072),(-.0815,g*(.0040+i*.0050),.0072),.0018,'p_chrome',n=10) for i in (0,1)]);[stud(x,s,z,'p_white') for x,z in ((.0560,.0193),(.0430,.0215),(-.0560,.0261)) for s in (-.0165,-.0105,.0105,.0165)]
 CARS=[('grey',grey),('blue',blue),('orange',orange),('yellow',yellow),('pink',pink),('white',white)]
+def extras(n):
+    F={'grey':(.0170,.0035,.0250,.0400),'blue':(.0230,.0060,.0205,.0345),'orange':(.0230,.0110,.0290,.0475),'white':(.0060,-.0060,.0242,.0385)}
+    if n in F: # wipers, handles, side repeaters, aerial
+        xf,rf,zb,zt=F[n]
+        for s0,s1 in ((-.013,.001),(.002,.016)): cyl((xf+.0004,s0,zb+.0008),(xf+(rf-xf)*.55+.0008,s1,zb+(zt-zb)*.55+.0004),.00035,'p_black',n=5)
+        sym(lambda g:(bx(-.0110,g*.0308,zb-.0052,-.0050,g*.0322,zb-.0040,'p_chrome',.0003),bx(.0205,g*.0308,zb-.0085,.0230,g*.0318,zb-.0070,'p_amber',.0002)))
+    if n in('grey','orange','white'): cyl((-.030,.017,zt),(-.036,.017,zt+.018),.0003,'p_black',n=5)
+    z=.0128;bx(-.0800,-.0065,z-.002,-.0794,.0065,z+.0022,'p_white',.0002) if n in('grey','pink') else 0
 def all_cars():
     out={}
-    for n,f in CARS: geo.OUT.clear();CUR[0]=n;WH[n]=[];f();out[n]={k[0]:v for k,v in geo.OUT.items()}
+    for n,f in CARS: geo.OUT.clear();CUR[0]=n;WH[n]=[];f();extras(n);out[n]={k[0]:v for k,v in geo.OUT.items()}
     geo.OUT.clear();return out

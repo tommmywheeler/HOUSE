@@ -3,7 +3,17 @@ import numpy as np
 K=1.04
 MAT={} ; OUT={}
 def mat(n,col,rough=.6,metal=0,tex=None,nrm=None,uv=1.,ns=1.,emit=0,kind='std',side=0): MAT[n]=dict(col=col,rough=rough,metal=metal,tex=tex,nrm=nrm,uv=uv,ns=ns,emit=emit,kind=kind,side=side)
+SHELL={'wall','ceil','herr','oakf','carpet','map','quartz','rib','jute'}
+SUB={'trim':.26,'cab':.15,'door':.2,'frameb':.3,'framew':.3,'fairy':9,'steel':.16,'shut':.4,'blind':.5,'cap':9,'needle':9,'leaf':9,'bark':9,'glass':9,'rad':.3,'iron':.25,'chrome':.25}
+def subdiv(V,N,U,F,L):
+    for _ in range(14):
+        P=V[F];e=np.stack([np.linalg.norm(P[:,1]-P[:,0],axis=1),np.linalg.norm(P[:,2]-P[:,1],axis=1),np.linalg.norm(P[:,0]-P[:,2],axis=1)],1);k=e.argmax(1);big=e.max(1)>L
+        if not big.any(): break
+        T=F[big];r=np.arange(len(T));k=k[big];a,b,c=T[r,k],T[r,(k+1)%3],T[r,(k+2)%3];ed=np.sort(np.c_[a,b],1);un,inv=np.unique(ed,axis=0,return_inverse=True);inv=inv.ravel();m=len(V)+inv
+        V=np.vstack([V,(V[un[:,0]]+V[un[:,1]])/2]);n=N[un[:,0]]+N[un[:,1]];N=np.vstack([N,n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)]);U=np.vstack([U,(U[un[:,0]]+U[un[:,1]])/2]);F=np.vstack([F[~big],np.c_[a,m,c],np.c_[m,b,c]])
+    return V,N,U,F
 def add(m,V,N,F,UV=None,lm=True):
+    lm=m in SHELL
     V=np.asarray(V,float);N=np.asarray(N,float);F=np.asarray(F,int)
     N=N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
     # to final frame (x, z, s): right handed, y up
@@ -12,9 +22,11 @@ def add(m,V,N,F,UV=None,lm=True):
     fl=(cr*(N[F].sum(1))).sum(1)<0; F[fl]=F[fl][:,[0,2,1]]
     if UV is None:
         ax=np.abs(N).argmax(1); UV=np.where((ax==0)[:,None],V[:,[2,1]],np.where((ax==1)[:,None],V[:,[0,2]],V[:,[0,1]]))
-    OUT.setdefault((m,lm),[]).append((V,N,np.asarray(UV,float)/MAT[m]['uv'],F))
+    UV=np.asarray(UV,float)
+    if not lm and len(F) and MAT[m]['kind']=='std' and not m.startswith('p_'): V,N,UV,F=subdiv(V,N,UV,F,SUB.get(m,.11))
+    OUT.setdefault((m,lm),[]).append((V,N,UV/MAT[m]['uv'],F))
 def box(x0,s0,z0,x1,s1,z1,m,b=.004,skip='',lm=True,R=None,c=None):
-    lo=np.minimum([x0,s0,z0],[x1,s1,z1]);hi=np.maximum([x0,s0,z0],[x1,s1,z1]); d=hi-lo; q=np.sort(d); lm=lm and not(q[1]<.1 and q[2]<1.5 and not skip); b=min(b,d.min()*.45); long=int(d.argmax())
+    lo=np.minimum([x0,s0,z0],[x1,s1,z1]);hi=np.maximum([x0,s0,z0],[x1,s1,z1]); d=hi-lo; b=min(b,d.min()*.45); long=int(d.argmax())
     V=[];N=[];U=[];F=[];idx={}
     for ax in range(3):
         for sg in (0,1):
@@ -91,3 +103,21 @@ def poly(p,z,m,up=1,uvrot=0,lm=True):
 def prism(p,q,t,z0,z1,m,lm=True,d0=0,b=.002):
     # box along p->q in metres; thickness from d0 to t, on the right-hand side of p->q (x east, s south => inward/outward chosen by order)
     p,q=np.array(p,float),np.array(q,float);d=q-p;L=np.hypot(*d);a=np.arctan2(d[1],d[0]);R=rotz(a);box(p[0],p[1]+d0,z0,p[0]+L,p[1]+t,z1,m,b,lm=lm,R=R,c=(p[0],p[1],0))
+
+def gridn(P,m,want,uv=None):
+    # grid whose normals face `want` (a direction in authoring axes)
+    P=np.asarray(P,float);n=np.cross(P[1:,:-1]-P[:-1,:-1],P[:-1,1:]-P[:-1,:-1]).reshape(-1,3).mean(0);grid(P,m,uv=uv,flip=float(n@np.array(want,float))<0)
+def hroll(a,b,r,m,n=26,e=.028):
+    # padded roll from a to b with softly rounded ends
+    a,b=np.array(a,float),np.array(b,float);d=b-a;L=np.linalg.norm(d);d/=L;u=np.array([0,0,1.]);v=np.cross(d,u);t=np.linspace(0,np.pi/2,6)
+    st=[(0,.0),(0,r*.5)]+[(e-e*np.cos(q),r-e+e*np.sin(q)) for q in t]+[(x,r) for x in np.linspace(e,L-e,max(3,int(L/.1)))[1:-1]]+[(L-e+e*np.sin(q),r-e+e*np.cos(q)) for q in t]+[(L,r*.5),(L,0.)]
+    st=np.array(st);dr=np.gradient(st,axis=0);dr[0]=dr[1]=(0,1);dr[-1]=dr[-2]=(0,-1);an=np.linspace(0,2*np.pi,n,endpoint=False);ring=np.cos(an)[:,None]*u+np.sin(an)[:,None]*v
+    V=(a+st[:,0,None,None]*d+st[:,1,None,None]*ring).reshape(-1,3);N=(dr[:,0,None,None]*ring-dr[:,1,None,None]*d).reshape(-1,3);I=np.arange(len(st)*n).reshape(-1,n);A=np.hstack([I,I[:,:1]]);q=np.stack([A[:-1,:-1],A[1:,:-1],A[1:,1:],A[:-1,1:]],-1).reshape(-1,4);add(m,V,N,np.vstack([q[:,:3],q[:,[0,2,3]]]))
+def tufted(o,du,dv,nr,W,Hh,m,cell=(.17,.145),amp=.02):
+    # buttoned panel: o corner, du/dv unit axes, nr outward
+    o,du,dv,nr=[np.array(q,float) for q in (o,du,dv,nr)];nx=max(1,round(W/cell[0]));ny=max(1,round(Hh/cell[1]));a=np.linspace(0,1,int(W/.017)+1);b=np.linspace(0,1,int(Hh/.017)+1);A,B=np.meshgrid(a,b,indexing='ij');X=A*nx;Y=B*ny
+    f=np.sqrt(np.abs(np.sin(np.pi*(X+Y)/1.)*np.sin(np.pi*(X-Y)/1.))+1e-4);f=np.minimum(1,f*1.25);ed=np.clip(np.minimum(np.minimum(A,1-A)*W,np.minimum(B,1-B)*Hh)/.035,0,1);h=amp*(f*ed**.5)
+    P=o+A[...,None]*W*du+B[...,None]*Hh*dv+h[...,None]*nr;gridn(P,m,nr,uv=np.stack([A*W,B*Hh],-1))
+    for i in range(2*nx+1):
+        for j in range(1,2*ny):
+            if (i+j)%2==0 and 0<i<2*nx: ball(o+du*W*i/(2*nx)+dv*Hh*j/(2*ny)+nr*.002,.0085,m,6)

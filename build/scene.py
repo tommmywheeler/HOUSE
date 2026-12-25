@@ -2,16 +2,16 @@ from geo import *
 import numpy as np
 r=np.random.default_rng(11)
 H=2.42
-mat('wall','#efe7da',.92,nrm=None); mat('ceil','#f4f0e8',.95); mat('cap','#1c1d30',.9); mat('trim','#f3efe6',.45); mat('door','#f4f3ee',.35)
-mat('herr','#ffffff',.42,tex='herr',nrm='herr_n',uv=2.4,ns=.6); mat('oakf','#ffffff',.45,tex='oak',nrm='oak_n',uv=3.2,ns=.7); mat('carpet','#3a302c',.98,nrm='fab_n',uv=.3)
+mat('wall','#f3eee5',.93); mat('ceil','#f4f0e8',.95); mat('cap','#1c1d30',.9); mat('trim','#f3efe6',.45); mat('door','#f4f3ee',.35)
+mat('herr','#ffffff',.36,tex='herr',nrm='herr_n',uv=2.4,ns=.5); mat('oakf','#ffffff',.34,tex='oak',nrm='oak_n',uv=3.2,ns=.5); mat('carpet','#3a302c',.98,nrm='fab_n',uv=.06,ns=.35)
 mat('map','#ffffff',.7,tex='map'); mat('art','#ffffff',.6,tex='art'); mat('frameb','#17171a',.35); mat('framew','#efece5',.5)
-mat('cab','#a9aa9c',.5); mat('cabin','#8d8e81',.7); mat('quartz','#ffffff',.18,tex='quartz',uv=1.2); mat('steel','#b9b6b0',.28,1); mat('chrome','#d8d6d2',.12,1); mat('black','#141416',.4); mat('gloss','#08080a',.08); mat('iron','#26231f',.55,.6)
+mat('cab','#adb0a3',.38); mat('cabin','#8d8e81',.7); mat('quartz','#ffffff',.18,tex='quartz',uv=1.2); mat('steel','#b9b6b0',.28,1); mat('chrome','#d8d6d2',.12,1); mat('black','#141416',.4); mat('gloss','#08080a',.08); mat('iron','#26231f',.55,.6)
 mat('glass','#070b14',.05); mat('shut','#b9b4a8',.55); mat('blind','#ebe7de',.5); mat('rad','#ece6d8',.4)
 mat('oak','#b98650',.5,tex='grain',uv=.9); mat('pine','#d79a55',.45,tex='grain',uv=.9); mat('dark','#4a382c',.5,tex='grain',uv=.9); mat('cream','#e6d9c8',.6); mat('sage','#a6a997',.55)
-mat('sofa','#7a6a5d',.85,nrm='fab_n',uv=.35,ns=.5); mat('sofad','#66584d',.88,nrm='fab_n',uv=.35,ns=.5); mat('fur','#86705a',1,tex='fur',nrm='fur_n',uv=.55,ns=1.3); mat('green','#2f463f',.8,nrm='fab_n',uv=.35,ns=.5); mat('navy','#1d3a54',.8,nrm='fab_n',uv=.35,ns=.5)
-mat('teal','#16505e',.7,nrm='fab_n',uv=.35,ns=.4); mat('tealq','#16505e',.7,nrm='quilt_n',uv=.32,ns=.8); mat('red','#c3141a',.95,nrm='fab_n',uv=.25); mat('white','#f1ece4',.97,nrm='fur_n',uv=.4,ns=.7)
-mat('cloth','#ffffff',.38,tex='stars',uv=.75); mat('jute','#ffffff',.95,tex='jute',nrm='jute_n',uv=.7); mat('rib','#8d8577',.95,nrm='jute_n',uv=.5); mat('curt','#a89d8f',.9,nrm='fab_n',uv=.25,ns=.5)
-mat('pc1','#8c2f28',.9,nrm='fab_n',uv=.3); mat('pc2','#c08a4a',.9,nrm='fab_n',uv=.3); mat('pc3','#b9ab98',.9,nrm='fab_n',uv=.3); mat('pc4','#24474a',.9,nrm='fab_n',uv=.3)
+mat('sofa','#8a7a6c',.85,nrm='fab_n',uv=.06,ns=.35); mat('sofad','#857567',.88,nrm='fab_n',uv=.06,ns=.35); mat('fur','#9c8a78',1,tex='fur',nrm='fur_n',uv=.5,ns=.45); mat('green','#2f463f',.8,nrm='fab_n',uv=.06,ns=.35); mat('navy','#1d3a54',.8,nrm='fab_n',uv=.06,ns=.35)
+mat('teal','#16505e',.7,nrm='fab_n',uv=.05,ns=.16); mat('tealq','#16505e',.7,nrm='quilt_n',uv=.32,ns=.45); mat('red','#c3141a',.95,nrm='fab_n',uv=.06,ns=.35); mat('white','#f1ece4',.97,nrm='fur_n',uv=.4,ns=.25)
+mat('cloth','#ffffff',.38,tex='stars',uv=.75); mat('jute','#ffffff',.95,tex='jute',nrm='jute_n',uv=.2,ns=.45); mat('rib','#a39b8d',.95,nrm='rib_n',uv=.24,ns=.6); mat('curt','#a89d8f',.9,nrm='fab_n',uv=.06,ns=.35)
+mat('pc1','#8c2f28',.9,nrm='fab_n',uv=.06,ns=.35); mat('pc2','#c08a4a',.9,nrm='fab_n',uv=.06,ns=.35); mat('pc3','#b9ab98',.9,nrm='fab_n',uv=.06,ns=.35); mat('pc4','#24474a',.9,nrm='fab_n',uv=.06,ns=.35)
 mat('gold','#b08d4c',.35,1); mat('blue','#9db3ad',.6); mat('terra','#e9e4da',.6); mat('leaf','#3c5b2c',.7,side=1); mat('needle','#3a5a34',.85,side=1); mat('bark','#4a3626',.9)
 mat('bulb','#ffdca0',.5,emit=14,kind='emit'); mat('fairy','#fff0c4',.5,emit=9,kind='emit'); mat('fairyr','#ff2a55',.5,emit=7,kind='emit'); mat('tv','#ffffff',.3,tex='art',emit=1.5,kind='emit'); mat('ring','#ff4a20',.3,emit=4,kind='emit'); mat('shade','#ffe2a8',.8,emit=2.6,kind='emit'); mat('cglass','#ffffff',.05,kind='glass')
 mat('gift1','#b8161c',.45); mat('gift2','#e9e2d6',.5); mat('bau1','#b98d3e',.3,1); mat('bau2','#8e1420',.25,.6); mat('bau3','#b9a78c',.6)
@@ -50,7 +50,10 @@ for e0,s0,e1,s1,z in ((-3.5,.8,0,1.1,2.18),(1.6,.42,5.1,.68,2.16),(2.58,-2.0,5.1
 B(-3.5,.82,0,-3.28,1.08,2.18,'wall',0,skip='BTW'); B(-.2,.55,0,0,.85,H,'wall',0,skip='BTE')
 # skirting
 def skirt(e0,s0,e1,s1,nx,ns):
-    t=.018/K;e,f=sorted((e0,e1)),sorted((s0,s1)); a=[e[0]+min(0,nx*t),f[0]+min(0,ns*t),e[1]+max(0,nx*t),f[1]+max(0,ns*t)]; B(a[0],a[1],0,a[2],a[3],.13,'trim',.005)
+    t=.018/K;e,f=[min(e0,e1),max(e0,e1)],[min(s0,s1),max(s0,s1)]
+    for th,z0,z1 in ((t,0,.105),(t*.62,.105,.125),(t*.38,.125,.138)):
+        if nx: B(e[0]+min(0,nx*th),f[0]-th*.8,z0,e[0]+max(0,nx*th),f[1]+th*.8,z1,'trim',.0025)
+        else: B(e[0]-th,f[0]+min(0,ns*th),z0,e[1]+th,f[0]+max(0,ns*th),z1,'trim',.0025)
 for q in ((-3.5,-1.85,-3.5,.82,1,0),(-3.5,1.08,-3.5,5.05,1,0),(-3.5,-1.85,-2.8,-1.85,0,1),(-1.05,-1.85,0,-1.85,0,1),(0,-1.85,0,-1,-1,0),(0,.85,0,5.05,-1,0),(-.2,.55,-.2,.85,-1,0),(-.2,.55,.13,.55,0,-1),(.13,.55,.13,5.05,1,0),(-3.5,5.05,-2.95,5.05,0,-1),(-.85,5.05,0,5.05,0,-1),(1.53,3.95,1.53,5.05,-1,0),(1.6,.55,1.6,5.05,1,0),(.93,.55,1.6,.55,0,-1),(5.1,1.42,5.1,5.05,-1,0),(1.6,5.05,2.5,5.05,0,-1),(4.4,5.05,5.1,5.05,0,-1),(0,-1,.13,-1,0,1),(.13,-3,.13,-1,1,0),(.95,-1.05,1.1,-1.05,0,1),(1.14,5.05,1.53,5.05,0,-1)): skirt(*q)
 # bay windows with plantation shutters
 def louvre(p,q,z0,z1,mt,pitch,wd,tilt,th=.007,d=.0):
@@ -297,7 +300,7 @@ pic('W',5.1,4.55,1.55,2.05,.4,3,'frameb',.02,.06);pic('W',5.1,4.55,.98,1.45,.45,
 for i,z in enumerate((1.75,1.38,1.02)): pic('N',4.72,5.05,z,z+.3,.26,(0,1,6)[i],'framew',.02,.02)
 pic('W',5.1,-2.55,1.35,2.0,.5,0,'framew',.025,.03)
 # map mural wall
-mz=H;quad([(1.601*K+.001,4.3*K,.0),(1.601*K+.001,.56*K,.0),(1.601*K+.001,.56*K,mz),(1.601*K+.001,4.3*K,mz)],'map',(1,0,0),[(0,0),(1,0),(1,1),(0,1)])
+mz=H;quad([(1.601*K+.001,5.05*K,.0),(1.601*K+.001,.55*K,.0),(1.601*K+.001,.55*K,mz),(1.601*K+.001,5.05*K,mz)],'map',(1,0,0),[(0,0),(1,0),(1,1),(0,1)])
 pic('N',2.1,5.05,1.35,1.85,.36,2,'frameb',.02,.05)
 # ---------- dining ----------
 tx,ty=3.55*K,3.05*K;tw,tl=1.0,2.3
@@ -365,21 +368,16 @@ def tuft(L,prof,frame,m,cell=(.17,.15),amp=.022,lm=True,cap=True,rows=(0,1),flip
             c=P[i].mean(0);V=np.vstack([P[i],[c]]);n_=(P[0,0]-P[-1,0])*(1 if i==0 else -1);add(m,V,np.tile(n_,(len(V),1)),[(j,(j+1)%nv,nv) for j in range(nv)],np.c_[np.r_[d,d.mean()],np.r_[z,z.mean()]],lm)
 def flip_auto(P): pass
 def chester(e0,s0,e1,s1,nseat,m='sofa',arms=(1,1)):
-    # sofa against the west wall facing east
-    x0,x1,y0,y1=e0*K,e1*K,s0*K,s1*K;ar=.2
-    box(x0+.02,y0+.03,.07,x1-.03,y1-.03,.27,m,.02)
-    for y in (y0+.1,y1-.1):
-        for x in (x0+.1,x1-.09): cyl((x,y,.07),(x,y,0),.03,'dark',.02,n=10)
-    th=np.linspace(-.35*np.pi,1.15*np.pi,14)
-    back=[(0.30,.30),(.26,.45),(.215,.60)]+[(.135+.10*np.cos(t),.69+.095*np.sin(t)) for t in np.linspace(-.2,np.pi*1.1,14)]+[(.03,.55),(.02,.1)]
-    fr=lambda U,d,z:np.stack([x0+d,y0+U,z+0*U],-1)
-    tuft(y1-y0,back,fr,m,rows=(.02,.62),flip=False)
-    arm=[(.17,.27),(.17,.47)]+[(.105+.10*np.cos(t),.56+.085*np.sin(t)) for t in np.linspace(-.5,np.pi*1.25,16)]+[(.045,.45),(.04,.08)]
-    Lx=x1-x0-.12
-    if arms[0]: tuft(Lx,arm,lambda U,d,z:np.stack([x0+.12+U,y0+d,z+0*U],-1),m,rows=(.12,.6),flip=True)
-    if arms[1]: tuft(Lx,arm,lambda U,d,z:np.stack([x0+.12+U,y1-d,z+0*U],-1),m,rows=(.12,.6))
-    a0,a1=y0+(ar if arms[0] else .03),y1-(ar if arms[1] else .03);w_=(a1-a0)/nseat
-    for i in range(nseat): rbox((x0+.27+(x1-x0-.27)/2,a0+w_*(i+.5),.36),(x1-x0-.27,w_-.006,.19),.05,'sofad',puff=.022)
+    x0,x1,y0,y1=e0*K,e1*K,s0*K,s1*K;L=y1-y0;D=x1-x0;cy=(y0+y1)/2
+    rbox((x0+D/2,cy,.185),(D-.03,L-.05,.21),.035,m,seg=5)
+    for y in (y0+.12,y1-.12):
+        for x in (x0+.1,x1-.1): lathe(x,y,[(0,0),(.018,0),(.024,.05),(.03,.09),(0,.09)],'dark',14)
+    rbox((x0+.1,cy,.45),(.16,L-.06,.5),.04,m,seg=5);hroll((x0+.105,y0+.015,.735),(x0+.105,y1-.015,.735),.092,m)
+    tufted((x0+.182,y0+.19,.42),(0,1,0),(.05,0,1),(1,0,.0),L-.38,.29,m)
+    for y,sg in ((y0+.085,1),(y1-.085,-1)):
+        rbox((x0+D/2+.01,y,.36),(D-.06,.135,.42),.035,m,seg=5);hroll((x0+.05,y-sg*.012,.575),(x1-.005,y-sg*.012,.575),.092,m)
+    a0,a1=y0+.165,y1-.165;w_=(a1-a0)/nseat
+    for i in range(nseat): rbox((x0+.2+(D-.21)/2,a0+w_*(i+.5),.365),(D-.21,w_-.008,.185),.055,'sofad',puff=.03,seg=6)
 def pillow(e,s,z,w,h,az,tilt,m,t=.13):
     R=rotz(az)@np.array([[1,0,0],[0,np.cos(tilt),-np.sin(tilt)],[0,np.sin(tilt),np.cos(tilt)]]);n=17;a=np.linspace(-1,1,n);U,V=np.meshgrid(a,a,indexing='ij');b_=(np.clip(1-U**2,0,1)*np.clip(1-V**2,0,1))**.38
     sh=1-.06*(1-np.abs(U*V))*np.maximum(np.abs(U),np.abs(V))**6
@@ -391,7 +389,7 @@ pillow(-3.02,1.85,.62,.46,.46,qp+.15,.35,'pc3');pillow(-3.0,2.35,.6,.42,.42,qp-.
 bx,b0,b1=5.08*K,1.95*K,4.1*K
 box(bx-.66,b0,.16,bx-.02,b1,.3,'navy',.02)
 rbox((bx-.40,(b0+b1)/2,.38),(.56,b1-b0,.17),.05,'navy',puff=.01)
-tuft(b1-b0,[(.16,.36),(.13,.55),(.09,.78),(.06,.87),(.02,.88),(0,.84),(0,.2)],lambda U,d,z:np.stack([bx-.01-d,b0+U,z+0*U],-1),'navy',cell=(.22,.2),amp=.02,rows=(.02,.5),flip=True)
+rbox((bx-.075,(b0+b1)/2,.55),(.13,b1-b0,.66),.045,'navy',seg=5);tufted((bx-.142,b0+.03,.47),(0,1,0),(.04,0,1),(-1,0,0),b1-b0-.06,.38,'navy',cell=(.21,.19),amp=.016)
 for y in (b0+.1,b1-.1):
     for x in (bx-.6,bx-.1): cyl((x,y,.17),(x,y,0),.02,'dark',.012,n=8)
 pillow(4.72,2.5,.62,.42,.40,-qp+.1,.35,'pc1');pillow(4.72,3.5,.62,.42,.40,-qp-.15,.35,'pc1')
@@ -474,10 +472,7 @@ for i in range(5):
         for z0,z1 in ((.18,.38),(.39,.58),(.59,.78)): f(a0,a1,0,.016,z0,z1,'cream',.006);p=pt('E',(sx1-.02)/K,(a0+a1)/2,.022,(z0+z1)/2);t=np.linspace(0,2*np.pi,13);[cyl(p+[0,.025*np.cos(u),.025*np.sin(u)-.01],p+[0,.025*np.cos(v),.025*np.sin(v)-.01],.004,'iron',n=4,cap=False) for u,v in zip(t[:-1],t[1:])]
     else:
         f(a0,a1,0,.012,.18,.78,'cream',.004);f(a0+.045,a1-.045,.012,.02,.24,.72,'cream',.008)
-        if i in (0,4):
-            for zc in (.36,.6):
-                p=pt('E',(sx1-.02)/K,(a0+a1)/2,.02,zc)
-                for u in np.linspace(0,2*np.pi,8,endpoint=False): ball(p+[0,.045*np.cos(u),.06*np.sin(u)],.018,'cream',6,sc=(.5,1,1.5))
+        f(a0+.075,a1-.075,.02,.026,.28,.68,'cream',.006)
         h=a0+.02 if i%2 else a1-.02;p=pt('E',(sx1-.02)/K,h,.02,.5);cyl(p+[.012,0,-.08],p+[.012,0,.08],.007,'iron',n=6);[ball(p+[.004,0,q],.015,'iron',6) for q in (-.085,.085)]
         o=a1-.01 if i%2 else a0+.01;sg=-1 if i%2 else 1
         for z in (.26,.7): p=pt('E',(sx1-.02)/K,o,.016,z);cyl(p,p+[0,sg*.13,0],.007,'iron',.003,n=5);ball(p+[0,sg*.08,0],.014,'iron',5)
@@ -535,6 +530,6 @@ lathe(cx,cy,[(.0,2.04),(.075,2.02),(.02,2.16),(.022,2.2),(0,2.225)],'white',18)
 for e,s,w_,d_,h_,a,m_ in ((2.75,4.75,.36,.28,.2,.3,'gift1'),(2.95,4.45,.3,.24,.14,-.3,'gift2'),(4.05,4.72,.32,.3,.24,.2,'gift1'),(3.75,4.4,.26,.2,.12,.6,'gift2')):
     R=rotz(a);c=(e*K,s*K,0);box(c[0]-w_/2,c[1]-d_/2,.001,c[0]+w_/2,c[1]+d_/2,h_,m_,.004,R=R,c=c);rb='gift2' if m_=='gift1' else 'gift1';box(c[0]-.015,c[1]-d_/2-.002,0,c[0]+.015,c[1]+d_/2+.002,h_+.002,rb,.001,R=R,c=c,lm=False);box(c[0]-w_/2-.002,c[1]-.015,0,c[0]+w_/2+.002,c[1]+.015,h_+.002,rb,.001,R=R,c=c,lm=False)
 LIGHTS=[] # e,s,z,colour,watts,radius
-W1=(1,.74,.48);W2=(1,.80,.57)
+W1=(1,.83,.64);W2=(1,.88,.73)
 for e,s in PEND: LIGHTS.append((e,s,1.50,W1,9,.05))
-LIGHTS+=[(-1.75,3.0,2.0,W1,42,.10),(-3.28,4.5,1.0,W1,9,.03),(-1.7,-.35,2.2,W2,34,.13),(.55,-.2,2.2,W2,20,.13),(.75,4.4,1.95,W2,18,.08),(3.85,-1.2,2.2,W2,34,.13),(3.4,3.0,2.2,W1,34,.13),(3.85,-2.7,2.2,(.72,.86,1),30,.13),(3.3,4.25,.7,(1,.3,.34),4,.2),(3.45,4.2,1.5,W1,5,.2),(-.5,3.75,1.5,(.35,.55,1),4,.25)]
+LIGHTS+=[(-1.75,3.0,2.0,W1,50,.14),(-3.28,4.5,1.0,W1,9,.03),(-1.7,-.35,2.2,W2,44,.16),(.55,-.2,2.2,W2,24,.16),(.75,4.4,1.95,W2,18,.08),(3.85,-1.2,2.2,W2,34,.13),(3.4,3.0,2.2,W2,42,.16),(3.85,-2.7,2.2,(.72,.86,1),30,.13),(3.3,4.25,.7,(1,.3,.34),4,.2),(3.45,4.2,1.5,W1,5,.2),(-.5,3.75,1.5,(.35,.55,1),4,.25)]

@@ -27,8 +27,8 @@ def mkobj(name,keys):
     o=bpy.data.objects.new(name,me);sc.collection.objects.link(o);return o,V,N,U,F,np.array(MI),slots
 NOB={'cglass'}
 EM=[k for k in OUT if MAT[k[0]]['kind']=='emit'];GL=[k for k in OUT if k[0] in NOB]
-LMk=sorted(k for k in OUT if k[1] and k not in EM and k not in GL);VCk=sorted(k for k in OUT if not k[1] and k not in EM and k not in GL)
-OB={'LM':mkobj('LM',LMk),'VC':mkobj('VC',VCk),'EM':mkobj('EM',EM),'GL':mkobj('GL',GL)}
+LMk=sorted(k for k in OUT if k[1] and k not in EM and k not in GL);VCk=sorted(k for k in OUT if not k[1] and k not in EM and k not in GL and k[0]!='needle')
+OB={'LM':mkobj('LM',LMk),'VC':mkobj('VC',VCk),'EM':mkobj('EM',EM),'GL':mkobj('GL',GL),'ND':mkobj('ND',[('needle',False)])}
 for k,o in OB.items(): print(k,'verts',len(o[1]),'tris',len(o[4]))
 OB['GL'][0].visible_shadow=False;OB['GL'][0].visible_diffuse=False;OB['EM'][0].visible_shadow=False;OB['EM'][0].visible_diffuse=False
 for e,s,z,c,w,rad in LIGHTS:

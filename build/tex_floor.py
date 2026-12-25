@@ -17,16 +17,16 @@ ring=np.sin(2*np.pi*(yy*6/N)+warp*.22+noise(N,120,9,2)*.9)
 G=.45*ring+.5*noise(N,70,2.2,3)+.35*noise(N,26,.8,4)+.45*noise(N,200,30,5); G=(G-G.mean())/G.std()
 def g(a,b): return map_coordinates(G,[b%N,a%N],order=1,mode='wrap')
 def lerp(a,b,t): return np.array(a)*(1-t[...,None])+np.array(b)*t[...,None]
-def boards(ids,a,b,dist,c0,c1,var,name,ns,knots=0,groove=.0014):
+def boards(ids,a,b,dist,c0,c1,var,name,ns,knots=0,groove=.0012):
     r=np.random.default_rng(3); m=ids.max()+1; o=r.uniform(0,N,(m,2)); t=r.normal(size=m); hue=r.normal(size=m)
-    gr=g(a*420+o[ids,0],b*1400*.55+o[ids,1]);fi=g(a*900+o[ids,1],b*3300+o[ids,0]);fl=(fi<-1.15)*np.clip((-1.15-fi)*1.4,0,1);gr=gr*.82+fi*.34
-    c=lerp(c0,c1,np.clip(.5+gr*.17,0,1)); c=c*(1+var*t[ids])[...,None]; c=c*(1+np.stack([hue[ids]*.018,0*a,-hue[ids]*.03],-1))
+    gr=g(a*300+o[ids,0],b*900+o[ids,1])*.75+g(a*700+o[ids,1],b*2300+o[ids,0])*.30;fl=0*gr
+    c=lerp(c0,c1,np.clip(.5+gr*.115,0,1)); c=c*(1+var*t[ids])[...,None]; c=c*(1+np.stack([hue[ids]*.010,0*a,-hue[ids]*.018],-1))
     k=0
     if knots:
         kn=np.zeros_like(a); cx=r.uniform(.1,.9,(m,2)); L=r.uniform(.4,.9,m); has=r.random(m)<knots
         d=np.hypot((a-cx[ids,0]*L[ids])*.6,b-.03-cx[ids,1]*.07); kn=np.exp(-(d/.006)**2)*has[ids]+.35*np.exp(-(d/.018)**2)*has[ids]; c=c*(1-.6*np.clip(kn,0,1))[...,None]
-    c=c*(1-.2*fl)[...,None];e=np.clip(dist/groove,0,1); c=c*(.35+.65*e)[...,None]
-    save(c,name,84); h=np.minimum(dist/.002,1)*1.2+gr*.10-fl*.25; h=h.reshape(S//2,2,S//2,2).mean((1,3)); nrm(h,ns,name+'_n')
+    c=c*(1-.2*fl)[...,None];e=np.clip(dist/groove,0,1); c=c*(.52+.48*e**.6)[...,None]
+    save(c,name,88); h=np.minimum(dist/.0022,1)*.55+gr*.018-fl*.25; h=h.reshape(S//2,2,S//2,2).mean((1,3)); nrm(h,ns,name+'_n')
 # herringbone 2.4 m tile
 S=4096; W=.12;n=5
 Y,X=(np.mgrid[0:S,0:S]+.5)*2.4/S
@@ -36,11 +36,11 @@ i0=np.where(hz,(i-m)%20,i); j0=np.where(hz,j,(j-(2*n-1-m))%20)
 a=np.where(hz,m*W+fx,(2*n-1-m)*W+fy); b=np.where(hz,fy,fx)
 ids=(i0*20+j0)*2+hz
 dist=np.minimum(np.minimum(a,n*W-a),np.minimum(b,W-b))
-boards(ids,a,b,dist,(.50,.375,.25),(.75,.61,.445),.055,'herr',2.2,.12)
+boards(ids,a,b,dist,(.585,.455,.32),(.775,.645,.49),.04,'herr',2.2,.0)
 # oak strip 3.2 m tile, boards along u
 Y,X=(np.mgrid[0:S,0:S]+.5)*3.2/S
 rows=25; bw=3.2/rows; j=np.floor(Y/bw).astype(int); b=Y-j*bw; ids=np.zeros_like(j); a=np.zeros_like(X); e=np.zeros_like(X); q=0
 for r_ in range(rows):
     L=R.uniform(.45,1.1,5); L*=3.2/L.sum(); ed=np.r_[0,np.cumsum(L)]+0; off=R.uniform(0,3.2); M=j==r_; x=(X[M]+off)%3.2; s=np.clip(np.searchsorted(ed,x,'right')-1,0,4)
     ids[M]=q+s; a[M]=x-ed[s]; e[M]=np.minimum(x-ed[s],ed[s+1]-x); q+=5
-boards(ids,a,b,np.minimum(e,np.minimum(b,bw-b)),(.43,.27,.145),(.75,.54,.32),.12,'oak',2.2,.6,.0018)
+boards(ids,a,b,np.minimum(e,np.minimum(b,bw-b)),(.49,.345,.205),(.70,.535,.35),.07,'oak',2.2,.22,.0013)

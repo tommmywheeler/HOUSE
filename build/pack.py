@@ -6,6 +6,33 @@ D=pickle.load(open(pre+'baked.pkl','rb'));S=D['S'];MAT=D['mat'];RNG=6.;RC=pickle
 def den(a):
     a=np.ascontiguousarray(a.astype('f'));o=np.zeros_like(a);d=oidn.NewDevice();oidn.CommitDevice(d);f=oidn.NewFilter(d,'RTLightmap');
     oidn.SetSharedFilterImage(f,'color',a,oidn.FORMAT_FLOAT3,a.shape[1],a.shape[0]);oidn.SetSharedFilterImage(f,'output',o,oidn.FORMAT_FLOAT3,a.shape[1],a.shape[0]);oidn.CommitFilter(f);oidn.ExecuteFilter(f);print('oidn',oidn.GetDeviceError(d));return o
+from scipy.spatial import cKDTree
+def smooth(V,N,L):
+    q=np.c_[V,N*.35];t=cKDTree(q);k=48;n=len(V);lum=L.sum(1)
+    D_=np.empty((n,k),'f4');I=np.empty((n,k),'i4')
+    for a in range(0,n,40000): d,i=t.query(q[a:a+40000],k=k,workers=2);D_[a:a+40000]=d;I[a:a+40000]=i
+    sg=np.clip(1.5*D_[:,10],.035,.26)
+    def geo(a,b):
+        i=I[a:b];pl=((V[i]-V[a:b,None])*N[a:b,None]).sum(-1);nd=np.clip((N[i]*N[a:b,None]).sum(-1),0,1)
+        return np.exp(-(D_[a:b]/sg[a:b,None])**2)*nd**4*np.exp(-(pl/.05)**2)+1e-9
+    # points tucked inside a neighbouring part read far too dark: lift them to what surrounds them
+    for it in range(2):
+        out=L.copy();l=L.sum(1)
+        for a in range(0,n,40000):
+            b=min(n,a+40000);w=geo(a,b);i=I[a:b];li=l[i];o=np.argsort(li,1);cw=np.cumsum(np.take_along_axis(w,o,1),1);m=(cw>=cw[:,-1:]*.62).argmax(1);hi=np.take_along_axis(li,o,1)[np.arange(b-a),m];bad=l[a:b]<.55*hi
+            g=w*(li>.55*hi[:,None])*(li<2.2*hi[:,None]+1e-6)+1e-12;out[a:b][bad]=((L[i]*g[...,None]).sum(1)/g.sum(1)[:,None])[bad]
+        L=out
+    for it in range(4):
+        out=np.empty_like(L);l=L.sum(1)
+        for a in range(0,n,40000):
+            b=min(n,a+40000);i=I[a:b];w=geo(a,b)*np.exp(-np.abs(l[i]-l[a:b,None])/(.8*l[a:b,None]+.05));out[a:b]=(L[i]*w[...,None]).sum(1)/w.sum(1)[:,None]
+        L=out
+    return L
+g_=D['geo']['VC'];D['vc']=smooth(g_[0],g_[1],D['vc'].astype('f4'))
+V_,N_,_,F_,MI_,sl_=g_;tv=np.unique(F_[MI_==sl_.index('trim')]);tv=tv[(V_[tv,1]<.142)&(np.abs(N_[tv,1])<.75)]
+px,pz,pc_=RC['pg'];PL_=RC['pl'];q=V_[tv]+N_[tv]*.085;ii=np.clip(((q[:,0]-px)/pc_).round().astype(int),0,PL_.shape[1]-1);jj=np.clip(((q[:,2]-pz)/pc_).round().astype(int),0,PL_.shape[0]-1);new=PL_[jj,ii]*(.80+.9*V_[tv,1:2]);up=np.maximum(new,D['vc'][tv]*.6)
+tt=cKDTree(np.c_[V_[tv],N_[tv]*.3]);dq,iq=tt.query(np.c_[V_[tv],N_[tv]*.3],k=min(20,len(tv)));w_=np.exp(-(dq/.25)**2);D['vc'][tv]=(up[iq]*w_[...,None]).sum(1)/w_.sum(1)[:,None]
+Vn,nl=D['np'];d_,i_=cKDTree(Vn).query(D['geo']['ND'][0],k=9);D['nd']=nl[i_].mean(1)
 for k in ('envk','envl'):
     e=np.roll(np.load(k+'.npy'),-256,1);Image.fromarray((np.sqrt(np.clip(e,0,16)/16)*255+.5).astype('uint8')).save(f'site/{k}.jpg',quality=92,subsampling=0)
 blob=[];off=0;prims=[]
@@ -24,6 +51,7 @@ for g,(V,N,U,F,MI,slots) in D['geo'].items():
         p=dict(m=m,g=g,n=len(vi),i=len(ind),us=us,p=put(np.c_[np.round((V[vi]-lo)/sc*65535),np.zeros(len(vi))].astype('u2')),nr=put(np.c_[np.round(N[vi]*127),np.zeros(len(vi))].astype('i1')),uv=put(np.round(uv/us*32767).astype('i2')))
         if g=='LM':p['l']=put(un[:,1:].astype('u2'))
         if g=='VC':p['c']=put(np.c_[np.round(np.sqrt(np.clip(D['vc'][vi],0,RNG)/RNG)*255),np.full(len(vi),255)].astype('u1'))
+        if g=='ND':p['g']='VC';p['c']=put(np.c_[np.round(np.sqrt(np.clip(D['nd'][vi],0,RNG)/RNG)*255),np.full(len(vi),255)].astype('u1'))
         if g=='TR':p['g']='VC';p['c']=put(np.c_[np.round(np.sqrt(np.clip(RC['tl'][vi],0,RNG)/RNG)*255),np.full(len(vi),255)].astype('u1'))
         p['w']=len(vi)>65535;p['ix']=put(ind.astype('u4' if p['w'] else 'u2'));prims.append(p)
 for ci,(cn_,d) in enumerate(RC['cars'].items()):
@@ -33,7 +61,7 @@ for ci,(cn_,d) in enumerate(RC['cars'].items()):
         k0=0;V=[];N=[];F=[]
         for v,n,u,f in l: V.append(v);N.append(n);F.append(f+k0);k0+=len(v)
         V,N,F=map(np.vstack,(V,N,F));V=V-np.array([wh[0],wh[2],wh[1]]) if wh else V;vi,ind=np.unique(F.ravel(),return_inverse=True);ind=ind.ravel()
-        prims.append(dict(m=m,g='CAR',car=ci,**({'wh':[float(q) for q in wh]} if wh else {}),n=len(vi),i=len(ind),us=1.,p=put(np.c_[np.round((V[vi]-lc)/sz*65535),np.zeros(len(vi))].astype('u2')),nr=put(np.c_[np.round(N[vi]*127),np.zeros(len(vi))].astype('i1')),w=len(vi)>65535,ix=put(ind.astype('u4' if len(vi)>65535 else 'u2'))))
+        ao=RC['ao'][cn_][m] if wh is None else np.ones(len(V));prims.append(dict(m=m,g='CAR',car=ci,c=put(np.c_[np.round(np.sqrt(np.clip(np.repeat(ao[vi][:,None],3,1),0,1))*255),np.full(len(vi),255)].astype('u1')),**({'wh':[float(q) for q in wh]} if wh else {}),n=len(vi),i=len(ind),us=1.,p=put(np.c_[np.round((V[vi]-lc)/sz*65535),np.zeros(len(vi))].astype('u2')),nr=put(np.c_[np.round(N[vi]*127),np.zeros(len(vi))].astype('i1')),w=len(vi)>65535,ix=put(ind.astype('u4' if len(vi)>65535 else 'u2'))))
 from scipy.ndimage import gaussian_filter
 dd=np.load('dist.npy');sx0,sz0,sC=pickle.load(open('grid.pkl','rb'));Image.fromarray(np.round(np.clip(gaussian_filter(dd,.6),0,.5)*510).astype('uint8')).save('site/sdf.png')
 Image.fromarray(np.round(np.sqrt(np.clip(RC['pl'],0,RNG)/RNG)*255).astype('uint8')).save('site/probe.png')

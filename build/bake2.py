@@ -29,6 +29,7 @@ for m in ('kred','kwht','tblk','paint'): BM[m]=bmat(m,MAT[m])
 kw=.017;inn=[hw-kw]
 k5=np.arange(n)%5<3
 for sg in (-1,1): strip([sg*(hw-.0065),sg*hw,sg*(hw+.0065)],[0,0,0],'paint',sel=k5)
+from geo import subdiv as geo_sub
 def at(s,off): # s metres along from the line
     i=int(round(s/ds))%n;return p[i]+Nn[i]*off,T[i],z[i]
 def fr(s,off): c,t_,zz=at(s,off);return c,np.arctan2(t_[1],t_[0]),zz
@@ -63,5 +64,27 @@ def vb(o,spp):
 tr[0].hide_render=False;pr.hide_render=True;tl=vb(tr[0],96)
 pr.hide_render=False;tr[0].hide_render=True;pl=vb(pr,64)
 import cars;cars.carmats();CC=cars.all_cars();WH=cars.WH
+# soft self-shadowing for each car, worked out under an even white sky
+for o in list(sc.collection.objects): sc.collection.objects.unlink(o)
+w_=wd.node_tree.nodes['Background'];w_.inputs[0].default_value=(1,1,1,1);w_.inputs[1].default_value=1
+AO={}
+for n_ in MAT:
+    if n_ not in BM: BM[n_]=bmat(n_,MAT[n_])
+for n_,d in CC.items():
+    OUT.clear();ks=[]
+    for m,l in d.items(): 
+        q=[]
+        for V,N,U_,F in l: V,N,U_,F=geo_sub(V,N,U_,F,.013);q.append((V,N,U_,F))
+        d[m]=q;OUT[(m,False)]=q;ks.append((m,False))
+    o=mkobj('c',ks);ex=[]
+    for x_,s_2,r_c,w in WH[n_]:
+        OUT.clear();OUT.update({(m,False):l for m,l in w.items()});ex.append(mkobj('w',list(OUT))[0])
+    g=bpy.data.meshes.new('g');g.from_pydata([(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[],[(0,1,2,3)]);g.materials.append(BM['tblk']);go=bpy.data.objects.new('g',g);sc.collection.objects.link(go)
+    a=vb(o[0],48).mean(1);a=np.clip(a,0,1.2);k=0
+    from scipy.spatial import cKDTree
+    q=np.c_[o[1],o[2]*.02];dd,ii=cKDTree(q).query(q,k=8);a=(a[ii]*np.exp(-(dd/.006)**2)).sum(1)/np.exp(-(dd/.006)**2).sum(1)
+    AO[n_]={}
+    for m,_ in ks: c=sum(len(x[0]) for x in d[m]);AO[n_][m]=a[k:k+c];k+=c
+    for x in [o[0],go]+ex: sc.collection.objects.unlink(x)
 pose=[(*fr(s,o)[0],fr(s,o)[1],fr(s,o)[2]) for s,o in GR]
-pickle.dump(dict(tr=tr[1:],tl=tl,pl=pl.reshape(*X.shape,3),pg=(gx0,gz0,.05),mat=MAT,cars=CC,wh=WH,pose=pose,track=np.c_[p,hw,z][::3],L=Ltot),open('race.pkl','wb'));print('DONE',[len(x) for x in OUT.values()][:3])
+pickle.dump(dict(tr=tr[1:],tl=tl,pl=pl.reshape(*X.shape,3),pg=(gx0,gz0,.05),mat=MAT,cars=CC,wh=WH,ao=AO,pose=pose,track=np.c_[p,hw,z][::3],L=Ltot),open('race.pkl','wb'));print('DONE',[len(x) for x in OUT.values()][:3])
